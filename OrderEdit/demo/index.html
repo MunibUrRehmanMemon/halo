@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare how two language models handle bilingual customer order changes.">
+  <title>Order Edit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Text&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="replay-data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="shell site-header">
+    <a href="#demo" class="wordmark">Order Edit</a>
+    <nav aria-label="Sections"><a href="#demo" class="current">Demo</a><a href="#results">Results</a></nav>
+  </header>
+  <main class="shell">
+    <section id="demo" aria-labelledby="heading">
+      <h1 id="heading">One message. Two receipts.</h1>
+      <p class="intro">Compare how two models handle customer order changes in Roman Urdu and English.</p>
+      <div class="scenario-buttons" id="scenarios" role="group" aria-label="Choose a scenario"></div>
+      <div class="workflow">
+        <article class="panel">
+          <h2>Customer chat</h2>
+          <div class="panel-body">
+            <p class="bubble" id="message"></p>
+            <p class="bubble reply" id="reply" hidden></p>
+            <div id="starting-order"></div>
+            <button id="compare" class="primary" type="button">Run comparison</button>
+          </div>
+        </article>
+        <article class="panel">
+          <h2>Prompted base</h2>
+          <div class="panel-body" id="base-result" aria-live="polite"></div>
+        </article>
+        <article class="panel">
+          <h2>Order Edit</h2>
+          <div class="panel-body">
+            <div id="tuned-result" aria-live="polite"></div>
+            <button type="button" class="secondary" id="follow-up" hidden></button>
+          </div>
+        </article>
+      </div>
+      <p class="source-note" id="status" aria-live="polite">Replay of recorded model outputs. Receipts are calculated from the model’s decisions.</p>
+      <details class="live" id="live" hidden>
+        <summary>Try a live order change</summary>
+        <form id="live-form">
+          <label for="live-message">Customer message</label>
+          <input id="live-message" maxlength="240" required autocomplete="off">
+          <button type="submit" class="primary">Compare live</button>
+        </form>
+      </details>
+    </section>
+    <section class="panel results" id="results" aria-labelledby="results-heading">
+      <h2 id="results-heading">Measured results</h2>
+      <div class="panel-body">
+        <div class="table-wrap">
+          <table>
+            <caption>Paired accuracy across three inference seeds.</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col">Pilot · 50 pairs</th><th scope="col">Fresh · 20 pairs</th></tr></thead>
+            <tbody><tr><th scope="row">Prompted base</th><td>28.0%</td><td>23.3%</td></tr>
+            <tr><th scope="row">Order Edit</th><td><strong>72.7%</strong></td><td><strong>75.0%</strong></td></tr></tbody>
+          </table>
+        </div>
+        <p>A pair passes when both decisions are correct. The fresh cases use a different catalog and wording. Both sets contain authored examples.</p>
+        <div id="dialogue-results"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

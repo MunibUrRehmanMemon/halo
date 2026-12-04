@@ -1,0 +1,50 @@
+{
+  "seed": 42,
+  "pilot": {
+    "cases": 100,
+    "clear": 90,
+    "correct": 79,
+    "pairs": 50,
+    "correct_pairs": 35,
+    "incorrect": 16,
+    "ambiguous": 10,
+    "wrong_edit": 5
+  },
+  "fresh": {
+    "cases": 40,
+    "ambiguous": 5,
+    "wrong_edit": 4,
+    "clear": 35,
+    "correct": 29,
+    "pairs": 20,
+    "correct_pairs": 10,
+    "incorrect": 7
+  },
+  "dialogues": {
+    "turns_correct": 11,
+    "turns": 24,
+    "ambiguous": 11,
+    "premature_edits": 8,
+    "final_receipts_correct": 6,
+    "all_turns_correct": 4,
+    "conversations": 12
+  },
+  "general": {
+    "math": {
+      "cases": 6,
+      "correct": 6
+    },
+    "knowledge": {
+      "cases": 6,
+      "correct": 6
+    },
+    "instruction": {
+      "cases": 6,
+      "correct": 4
+    },
+    "tools": {
+      "cases": 6,
+      "correct": 6
+    }
+  }
+}

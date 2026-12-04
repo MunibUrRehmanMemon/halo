@@ -1,0 +1,194 @@
+{
+  "suite": "pilot",
+  "seed": 42,
+  "base": {
+    "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+    "pairs_correct": 15,
+    "pairs": 50,
+    "cases_correct": 54,
+    "cases": 100,
+    "wrong_edits": 7,
+    "ambiguous_cases": 10,
+    "needless_questions": 4,
+    "clear_cases": 90,
+    "invalid": 1,
+    "families": {
+      "quantity": {
+        "cases": 20,
+        "clear": 20,
+        "correct": 14,
+        "incorrect": 6,
+        "pairs": 10,
+        "correct_pairs": 5
+      },
+      "ambiguity": {
+        "cases": 20,
+        "ambiguous": 10,
+        "correct": 10,
+        "clear": 10,
+        "needless_question": 1,
+        "pairs": 10,
+        "correct_pairs": 2,
+        "wrong_edit": 7,
+        "incorrect": 2
+      },
+      "negation": {
+        "cases": 20,
+        "clear": 20,
+        "correct": 11,
+        "pairs": 10,
+        "correct_pairs": 3,
+        "incorrect": 9
+      },
+      "replacement": {
+        "cases": 20,
+        "clear": 20,
+        "incorrect": 9,
+        "correct": 9,
+        "pairs": 10,
+        "correct_pairs": 3,
+        "needless_question": 2
+      },
+      "correction": {
+        "cases": 20,
+        "clear": 20,
+        "incorrect": 8,
+        "correct": 10,
+        "pairs": 10,
+        "correct_pairs": 2,
+        "needless_question": 1,
+        "invalid": 1
+      }
+    }
+  },
+  "models": [
+    {
+      "model": "order-edit-ordinary",
+      "pairs_correct": 36,
+      "pairs": 50,
+      "cases_correct": 83,
+      "cases": 100,
+      "wrong_edits": 3,
+      "ambiguous_cases": 10,
+      "needless_questions": 0,
+      "clear_cases": 90,
+      "invalid": 1,
+      "families": {
+        "quantity": {
+          "cases": 20,
+          "clear": 20,
+          "correct": 13,
+          "incorrect": 6,
+          "pairs": 10,
+          "correct_pairs": 4,
+          "invalid": 1
+        },
+        "ambiguity": {
+          "cases": 20,
+          "ambiguous": 10,
+          "correct": 15,
+          "clear": 10,
+          "pairs": 10,
+          "correct_pairs": 6,
+          "wrong_edit": 3,
+          "incorrect": 2
+        },
+        "negation": {
+          "cases": 20,
+          "clear": 20,
+          "correct": 18,
+          "pairs": 10,
+          "correct_pairs": 9,
+          "incorrect": 2
+        },
+        "replacement": {
+          "cases": 20,
+          "clear": 20,
+          "correct": 18,
+          "pairs": 10,
+          "correct_pairs": 8,
+          "incorrect": 2
+        },
+        "correction": {
+          "cases": 20,
+          "clear": 20,
+          "correct": 19,
+          "pairs": 10,
+          "correct_pairs": 9,
+          "incorrect": 1
+        }
+      },
+      "paired_delta_points": 42.0,
+      "paired_delta_ci95_points": [
+        26.0,
+        58.0
+      ],
+      "pairs_fixed": 23,
+      "pairs_regressed": 2
+    },
+    {
+      "model": "order-edit-paired",
+      "pairs_correct": 29,
+      "pairs": 50,
+      "cases_correct": 73,
+      "cases": 100,
+      "wrong_edits": 5,
+      "ambiguous_cases": 10,
+      "needless_questions": 0,
+      "clear_cases": 90,
+      "invalid": 1,
+      "families": {
+        "quantity": {
+          "cases": 20,
+          "clear": 20,
+          "correct": 14,
+          "incorrect": 5,
+          "pairs": 10,
+          "correct_pairs": 5,
+          "invalid": 1
+        },
+        "ambiguity": {
+          "cases": 20,
+          "ambiguous": 10,
+          "correct": 13,
+          "clear": 10,
+          "pairs": 10,
+          "correct_pairs": 5,
+          "wrong_edit": 5,
+          "incorrect": 2
+        },
+        "negation": {
+          "cases": 20,
+          "clear": 20,
+          "correct": 18,
+          "pairs": 10,
+          "correct_pairs": 8,
+          "incorrect": 2
+        },
+        "replacement": {
+          "cases": 20,
+          "clear": 20,
+          "incorrect": 8,
+          "correct": 12,
+          "pairs": 10,
+          "correct_pairs": 4
+        },
+        "correction": {
+          "cases": 20,
+          "clear": 20,
+          "correct": 16,
+          "pairs": 10,
+          "correct_pairs": 7,
+          "incorrect": 4
+        }
+      },
+      "paired_delta_points": 28.0,
+      "paired_delta_ci95_points": [
+        12.0,
+        44.0
+      ],
+      "pairs_fixed": 17,
+      "pairs_regressed": 3
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+schema: 1
+track: "ft-mistral"
+partner_tracks: ["modal"]
+title: "Order Edit"
+description: "A Halo-trained Roman Urdu and English order editor with executable decisions and multi-turn receipt evaluation."
+base_commit: ""
+run:
+  command: "python OrderEdit/reproduce.py"
+  config: "OrderEdit/sft.yaml"
+  gpus: 1
+  hardware: "H100"
+  minutes: 3
+result:
+  metric: "Paired decision accuracy on 20 newly authored scenarios"
+  unit: "percent"
+  baseline: 23.333333
+  value: 75
+  repeats: 3
+  seed: 42
+  conditions: "Inference seeds 17, 42, 111. Same few-shot prompt, vLLM 0.32.0, temperature 0.2 and pinned BF16 base. Three inference reruns of one checkpoint per method. Training seed 42."
+  points:
+    - {label: "fresh paired accuracy (%)", baseline: 23.333333, value: 75}
+    - {label: "pilot paired accuracy (%)", baseline: 28, value: 72.666667}
+    - {label: "fresh wrong edits (%)", baseline: 53.333333, value: 20}
+    - {label: "pilot wrong edits (%)", baseline: 60, value: 30}
+    - {label: "two-turn conversations correct (%)", baseline: 41.666667, value: 83.333333}
+    - {label: "two-turn premature edits (%)", baseline: 45.454545, value: 9.090909}
+optimization:
+  category: ""
+  dataset: ""
+  subset: ""
+  dataset_reason: ""
+  post: ""
+finetune:
+  checkpoint: ""
+  recipe: "OrderEdit/sft.yaml"
+  command: "python OrderEdit/reproduce.py"
+  dataset: ""
+  dataset_code: "OrderEdit/training_data.py"
+  generated_with: []
+  eval_command: "python OrderEdit/judge_eval.py --dataset DATASET_REPO --model MODEL_ID --seed SEED --output /tmp/order-edit-judge-results.json"
+  eval_data: ""
+  post: ""
+partner:
+  used: "Modal H100 runs for training, comparison serving, and adapter persistence in a private Modal Volume."
+  url: ""
+  video: ""
+final_review: false
+trajectories: []
+builds_on:
+  - "https://github.com/whitecircle/halo"
+  - "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16"
+writeup: ""
+artifacts:
+  - "OrderEdit/evidence/three-seed-summary.json"
+  - "OrderEdit/evidence/dialogue-and-general-summary.json"
+  - "OrderEdit/evidence/reproduction-summary.json"
+  - "competition/order-edit/EXPERIMENTS.md"
+agents:
+  - {name: "Codex", model: "GPT-6.2"}
+notes: "Ordinary SFT is the selected checkpoint. The comparison also evaluates matched-case sampling. On a small 24-question general check, correct responses were 63/72 for the base and 66/72 for the adapter over three runs."
+limitations: "Authored cases and rule-generated training data. Independent speaker annotations and live merchant outcomes are unmeasured. A separate retrain improved paired accuracy over the base with seed 42 but did not match the selected checkpoint, and it regressed on the two-turn conversation test."
+extra:
+  model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"
+  model_revision: "fb3313d27dd71163eb24636a1845883489b542f2"

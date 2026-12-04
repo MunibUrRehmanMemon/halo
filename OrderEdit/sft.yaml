@@ -1,0 +1,31 @@
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+use_liger_kernel: false
+dataset:
+  - ./OrderEdit/train-data.jsonl
+conversation_field: messages
+test_size: 0.01
+train_on_completions_only: true
+assistant_message_template: '[/INST]'
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 2
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 0.0001
+warmup_steps: 12
+max_steps: 240
+max_length: 1024
+packing: false
+output_dir: checkpoints/order-edit-sft
+eval_strategy: 'no'
+save_strategy: steps
+save_steps: 240
+save_total_limit: 1
+save_only_model: true
+logging_steps: 20
+report_to: none
+seed: 42

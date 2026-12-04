@@ -1,0 +1,60 @@
+{
+  "base": {
+    "dialogues": {
+      "turns_correct": 37,
+      "turns": 72,
+      "ambiguous": 33,
+      "premature_edits": 15,
+      "final_receipts_correct": 15,
+      "all_turns_correct": 15,
+      "conversations": 36
+    },
+    "general": {
+      "math": {
+        "cases": 18,
+        "correct": 15
+      },
+      "knowledge": {
+        "cases": 18,
+        "correct": 18
+      },
+      "instruction": {
+        "cases": 18,
+        "correct": 12
+      },
+      "tools": {
+        "cases": 18,
+        "correct": 18
+      }
+    }
+  },
+  "ordinary": {
+    "dialogues": {
+      "turns_correct": 63,
+      "turns": 72,
+      "ambiguous": 33,
+      "premature_edits": 3,
+      "final_receipts_correct": 30,
+      "all_turns_correct": 30,
+      "conversations": 36
+    },
+    "general": {
+      "math": {
+        "cases": 18,
+        "correct": 18
+      },
+      "knowledge": {
+        "cases": 18,
+        "correct": 18
+      },
+      "instruction": {
+        "cases": 18,
+        "correct": 12
+      },
+      "tools": {
+        "cases": 18,
+        "correct": 18
+      }
+    }
+  }
+}

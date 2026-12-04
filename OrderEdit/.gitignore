@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+results/
+smoke-data.jsonl
+train-data.jsonl
+*.safetensors
+*.pt
+*.dpapi
+.env
+.env.*

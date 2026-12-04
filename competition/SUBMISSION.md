@@ -1,45 +1,37 @@
-# Submission
-
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+# Order Edit
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track ft-mistral
+- Model mistralai/Ministral-3-8B-Instruct-2512-BF16
+- Best-use track Modal
+- Team lead @MunibUrRehmanMemon
+- Public fork branch work
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Order Edit interprets Roman Urdu and English order amendments. It returns an edit, a clarification, or no change, and a deterministic receipt checker applies the decision. Halo trained two language-only LoRA adapters on rule-generated data. Ordinary supervised fine-tuning produced the strongest checkpoint across both authored evaluation sets.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Fresh paired accuracy reached 75.0%, compared with 23.3% for the prompted base. Pilot paired accuracy reached 72.7%, compared with 28.0%. The fresh wrong-edit rate on ambiguous turns fell from 53.3% to 20.0%. Two-turn conversation accuracy rose from 41.7% to 83.3%. Both models used the same vLLM service, prompt and decoding settings across three inference seeds.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python OrderEdit/reproduce.py
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+The selected checkpoint used one H100 and 240 Halo steps at training seed 42. The training loop took about three minutes excluding cold start and model download.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+White Circle Halo and the Mistral AI Ministral 3 8B BF16 release.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+Training rows are synthetic and evaluation cases were authored within the project. Independently collected conversations and live merchant outcomes remain unmeasured.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by @MunibUrRehmanMemon, 2026-12-04

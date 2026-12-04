@@ -1,0 +1,186 @@
+{
+  "suite": "fresh",
+  "seed": 111,
+  "base": {
+    "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+    "pairs_correct": 4,
+    "pairs": 20,
+    "cases_correct": 22,
+    "cases": 40,
+    "wrong_edits": 3,
+    "ambiguous_cases": 5,
+    "needless_questions": 2,
+    "clear_cases": 35,
+    "invalid": 1,
+    "families": {
+      "ambiguity": {
+        "cases": 10,
+        "ambiguous": 5,
+        "correct": 6,
+        "clear": 5,
+        "needless_question": 1,
+        "pairs": 5,
+        "correct_pairs": 1,
+        "wrong_edit": 3
+      },
+      "quantity": {
+        "cases": 8,
+        "clear": 8,
+        "correct": 5,
+        "pairs": 4,
+        "correct_pairs": 2,
+        "incorrect": 3
+      },
+      "negation": {
+        "cases": 8,
+        "clear": 8,
+        "incorrect": 3,
+        "correct": 5,
+        "pairs": 4,
+        "correct_pairs": 1
+      },
+      "replacement": {
+        "cases": 6,
+        "clear": 6,
+        "incorrect": 3,
+        "needless_question": 1,
+        "pairs": 3,
+        "correct_pairs": 0,
+        "correct": 2
+      },
+      "correction": {
+        "cases": 8,
+        "clear": 8,
+        "incorrect": 3,
+        "correct": 4,
+        "pairs": 4,
+        "correct_pairs": 0,
+        "invalid": 1
+      }
+    }
+  },
+  "models": [
+    {
+      "model": "order-edit-ordinary",
+      "pairs_correct": 15,
+      "pairs": 20,
+      "cases_correct": 34,
+      "cases": 40,
+      "wrong_edits": 1,
+      "ambiguous_cases": 5,
+      "needless_questions": 0,
+      "clear_cases": 35,
+      "invalid": 1,
+      "families": {
+        "ambiguity": {
+          "cases": 10,
+          "ambiguous": 5,
+          "wrong_edit": 1,
+          "clear": 5,
+          "correct": 9,
+          "pairs": 5,
+          "correct_pairs": 4
+        },
+        "quantity": {
+          "cases": 8,
+          "clear": 8,
+          "correct": 5,
+          "pairs": 4,
+          "correct_pairs": 2,
+          "incorrect": 2,
+          "invalid": 1
+        },
+        "negation": {
+          "cases": 8,
+          "clear": 8,
+          "correct": 7,
+          "pairs": 4,
+          "correct_pairs": 3,
+          "incorrect": 1
+        },
+        "replacement": {
+          "cases": 6,
+          "clear": 6,
+          "correct": 5,
+          "pairs": 3,
+          "correct_pairs": 2,
+          "incorrect": 1
+        },
+        "correction": {
+          "cases": 8,
+          "clear": 8,
+          "correct": 8,
+          "pairs": 4,
+          "correct_pairs": 4
+        }
+      },
+      "paired_delta_points": 55.0,
+      "paired_delta_ci95_points": [
+        35.0,
+        75.0
+      ],
+      "pairs_fixed": 11,
+      "pairs_regressed": 0
+    },
+    {
+      "model": "order-edit-paired",
+      "pairs_correct": 14,
+      "pairs": 20,
+      "cases_correct": 33,
+      "cases": 40,
+      "wrong_edits": 3,
+      "ambiguous_cases": 5,
+      "needless_questions": 0,
+      "clear_cases": 35,
+      "invalid": 0,
+      "families": {
+        "ambiguity": {
+          "cases": 10,
+          "ambiguous": 5,
+          "wrong_edit": 3,
+          "clear": 5,
+          "correct": 7,
+          "pairs": 5,
+          "correct_pairs": 2
+        },
+        "quantity": {
+          "cases": 8,
+          "clear": 8,
+          "correct": 5,
+          "pairs": 4,
+          "correct_pairs": 2,
+          "incorrect": 3
+        },
+        "negation": {
+          "cases": 8,
+          "clear": 8,
+          "correct": 8,
+          "pairs": 4,
+          "correct_pairs": 4
+        },
+        "replacement": {
+          "cases": 6,
+          "clear": 6,
+          "incorrect": 1,
+          "correct": 5,
+          "pairs": 3,
+          "correct_pairs": 2
+        },
+        "correction": {
+          "cases": 8,
+          "clear": 8,
+          "correct": 8,
+          "pairs": 4,
+          "correct_pairs": 4
+        }
+      },
+      "paired_delta_points": 50.0,
+      "paired_delta_ci95_points": [
+        25.0,
+        75.0
+      ],
+      "pairs_fixed": 11,
+      "pairs_regressed": 1
+    }
+  ]
+}
