@@ -1,18 +1,16 @@
 """Run the Order Edit pilot and Halo smoke test on a private Modal job."""
 
 import json
+import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
-import time
-from urllib.error import URLError
-from urllib.request import urlopen
 
 import modal
 
 from pilot import MODEL
+from judge_run import serving_command, stop_server, wait_for_server
 from reproduce import MODEL_REVISION
 
 PROJECT = Path(__file__).resolve().parent
@@ -31,11 +29,23 @@ base_image = (
     .env({
         "HF_HOME": "/mnt/order-edit/hf",
         "PYTHONPATH": f"/opt/vllm_patches:/opt/nccl_compat:{REMOTE}",
+        **{key: os.environ[key] for key in ("ORDER_EDIT_DATASET_ID", "ORDER_EDIT_DATASET_REVISION")
+           if key in os.environ},
     })
 )
-for name in ("pilot.py", "receipt.py", "data_files.py", "pilot.tsv", "fresh.tsv", "fresh_catalog.json",
-             "conversation.py", "judge_eval.py", "dialogues.tsv", "reproduce.py"):
+for name in ("pilot.py", "receipt.py", "data_files.py", "conversation.py", "judge_eval.py",
+             "reproduce.py", "branching_eval.py", "judge_run.py"):
     base_image = base_image.add_local_file(PROJECT / name, f"{REMOTE}/{name}")
+fixture_dir = Path(os.environ.get("ORDER_EDIT_DATA_DIR", PROJECT))
+for name in ("pilot.tsv", "fresh.tsv", "fresh_catalog.json", "dialogues.tsv", "branching-dev.jsonl"):
+    fixture = fixture_dir / name
+    if fixture.is_file():
+        base_image = base_image.add_local_file(fixture, f"{REMOTE}/{name}")
+
+judge_image = base_image
+if bundle := os.environ.get("ORDER_EDIT_JUDGE_BUNDLE"):
+    judge_image = judge_image.add_local_dir(Path(bundle) / "dataset", "/judge/dataset")
+    judge_image = judge_image.add_local_dir(Path(bundle) / "model", "/judge/adapter")
 
 train_image = (
     modal.Image.from_registry(f"{REGISTRY}:hopper-1.3.0")
@@ -49,23 +59,8 @@ train_image = (
     })
 )
 for name in ("pilot.py", "receipt.py", "data_files.py", "smoke_data.py", "smoke.yaml", "training_data.py",
-             "sft.yaml", "reproduce.py"):
+             "sft.yaml", "reproduce.py", "multiturn_data.py", "conversation.py"):
     train_image = train_image.add_local_file(PROJECT / name, f"{REMOTE}/{name}")
-
-
-def wait_for_server(server, url):
-    deadline = time.monotonic() + 20 * 60
-    while time.monotonic() < deadline:
-        if server.poll() is not None:
-            raise RuntimeError(f"vLLM exited with code {server.returncode}")
-        try:
-            with urlopen(f"{url}/health", timeout=2) as response:
-                if response.status == 200:
-                    return
-        except (URLError, TimeoutError):
-            pass
-        time.sleep(2)
-    raise TimeoutError("vLLM did not become ready within 20 minutes")
 
 
 @app.function(image=base_image, gpu="H100", volumes={"/mnt/order-edit": volume},
@@ -73,38 +68,32 @@ def wait_for_server(server, url):
 def evaluate(seed: int, variants: tuple[str, ...], suites: tuple[str, ...] = ("pilot",),
              limit_pairs: int = 0) -> dict:
     url = "http://127.0.0.1:8000"
-    executable = shutil.which("vllm")
-    if executable is None:
-        raise RuntimeError("vLLM is missing from the image PATH")
-    print(f"Serving with {executable}")
-    command = [
-        executable, "serve", MODEL, "--revision", MODEL_REVISION,
-        "--host", "127.0.0.1", "--port", "8000", "--max-model-len", "2048",
-        "--generation-config", "vllm", "--limit-mm-per-prompt", '{"image": 0}',
-        "--enforce-eager", "--config-format", "hf", "--load-format", "safetensors",
-    ]
     adapters = {"smoke": "checkpoint-20", "paired": "checkpoint-240",
                 "ordinary": "checkpoint-240", "reproduced-ordinary": "checkpoint-240"}
+    adapters.update({f"multiturn-{training_seed}": "checkpoint-240" for training_seed in (17, 42, 111)})
     tuned = [tag for tag in variants if tag in adapters]
+    paths = {}
     if tuned:
         volume.reload()
-        command += ["--enable-lora", "--max-lora-rank", "16", "--lora-modules"]
         for tag in tuned:
             path = Path("/mnt/order-edit/checkpoints") / tag / adapters[tag]
             if not (path / "adapter_config.json").is_file():
                 raise FileNotFoundError(f"Missing adapter configuration in {path}")
-            command.append(f"order-edit-{tag}={path}")
+            paths[f"order-edit-{tag}"] = path
     reports = {suite: {} for suite in suites}
-    with tempfile.TemporaryDirectory() as folder, subprocess.Popen(command) as server:
+    with tempfile.TemporaryDirectory() as folder, subprocess.Popen(serving_command(8000, paths)) as server:
         try:
             wait_for_server(server, url)
             output = Path(folder) / "report.json"
             for suite in suites:
                 for tag in variants:
                     model = f"order-edit-{tag}" if tag in adapters else MODEL
-                    script = "judge_eval.py" if suite in ("additional", "all") else "pilot.py"
-                    task_args = (["--mode", suite] if script == "judge_eval.py"
-                                 else ["--prompt", "decision", "--suite", suite])
+                    if suite in ("additional", "all"):
+                        script, task_args = "judge_eval.py", ["--mode", suite]
+                    elif suite == "branching":
+                        script, task_args = "branching_eval.py", []
+                    else:
+                        script, task_args = "pilot.py", ["--prompt", "decision", "--suite", suite]
                     arguments = [sys.executable, f"{REMOTE}/{script}", "--url", url,
                                  "--seed", str(seed), "--model", model, "--output", str(output),
                                  *task_args]
@@ -115,12 +104,7 @@ def evaluate(seed: int, variants: tuple[str, ...], suites: tuple[str, ...] = ("p
                     reports[suite][tag] = json.loads(output.read_text(encoding="utf-8"))
             return reports
         finally:
-            if server.poll() is None:
-                server.terminate()
-                try:
-                    server.wait(timeout=15)
-                except subprocess.TimeoutExpired:
-                    server.kill()
+            stop_server(server)
 
 
 @app.function(image=train_image, gpu="H100", volumes={"/mnt/order-edit": volume},
@@ -168,8 +152,41 @@ def verify_recipe():
     return {"bytes": weights.stat().st_size, "sha256": checksum}
 
 
+@app.function(image=train_image, gpu="H100", volumes={"/mnt/order-edit": volume},
+              timeout=35 * 60, retries=0)
+def train_multiturn(seed: int):
+    output = Path("/mnt/order-edit/checkpoints") / f"multiturn-{seed}"
+    subprocess.run([sys.executable, f"{REMOTE}/reproduce.py", "--output", str(output),
+                    "--method", "multiturn", "--seed", str(seed)], cwd="/workspace", check=True)
+    if not (output / "checkpoint-240" / "adapter_model.safetensors").is_file():
+        raise FileNotFoundError(f"Missing trained weights for seed {seed}")
+    volume.commit()
+    return seed
+
+
+@app.function(image=judge_image, gpu="H100", timeout=45 * 60, retries=0)
+def clean_judge(seed: int):
+    with tempfile.TemporaryDirectory() as cache, tempfile.TemporaryDirectory() as output:
+        subprocess.run([sys.executable, f"{REMOTE}/judge_run.py", "--dataset-dir", "/judge/dataset",
+                        "--adapter-dir", "/judge/adapter", "--output-dir", output, "--seed", str(seed)],
+                       env={**os.environ, "HF_HOME": cache}, check=True)
+        return {file.name: json.loads(file.read_text(encoding="utf-8")) for file in Path(output).glob("*.json")}
+
+
 @app.local_entrypoint()
 def main(task: str = "baseline", seed: int = 42):
+    if task == "clean-judge":
+        if not os.environ.get("ORDER_EDIT_JUDGE_BUNDLE"):
+            raise ValueError("Set ORDER_EDIT_JUDGE_BUNDLE to the staged dataset and model folders")
+        output = PROJECT / "results" / f"clean-judge-{seed}"
+        output.mkdir(parents=True, exist_ok=True)
+        for name, report in clean_judge.remote(seed).items():
+            (output / name).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(f"Saved {output}")
+        return
+    if task == "train-multiturn":
+        print("Completed multi-turn training seeds:", list(train_multiturn.map([17, 42, 111])))
+        return
     if task in ("smoke", "ordinary", "paired"):
         print("Adapters saved in the private Modal volume:", train.remote(task))
         return
@@ -186,6 +203,9 @@ def main(task: str = "baseline", seed: int = 42):
         reports = evaluate.remote(seed, ("base", "ordinary"), ("additional",))
     elif task == "verify-score":
         reports = evaluate.remote(seed, ("reproduced-ordinary",), ("all",))
+    elif task == "compare-multiturn":
+        reports = evaluate.remote(seed, ("base", "ordinary", "multiturn-17", "multiturn-42",
+                                         "multiturn-111"), ("branching", "additional", "fresh"))
     else:
         raise ValueError("Choose baseline, smoke, reload, ordinary, paired, compare, final, verify-recipe or verify-score")
     for suite, variants in reports.items():

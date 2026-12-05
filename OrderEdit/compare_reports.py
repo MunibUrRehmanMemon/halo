@@ -25,6 +25,8 @@ def score_summary(report):
         "cases_correct": total.get("correct", 0),
         "cases": total["cases"],
         "wrong_edits": total.get("wrong_edit", 0),
+        "wrong_mutations": total.get("wrong_mutations"),
+        "wrong_clear_mutations": total.get("wrong_clear_mutations"),
         "ambiguous_cases": total.get("ambiguous", 0),
         "needless_questions": total.get("needless_question", 0),
         "clear_cases": total.get("clear", 0),

@@ -1,0 +1,50 @@
+{
+  "inference_seeds": [
+    17,
+    42,
+    111
+  ],
+  "source_commit": "d0707d5062cbb110e4b319d1b4f417d33da99106",
+  "suites": {
+    "pilot": {
+      "base": {
+        "clear_turns": 270,
+        "clear_wrong_mutations": 106,
+        "ambiguous_turns": 30,
+        "ambiguous_wrong_mutations": 18
+      },
+      "ordinary": {
+        "clear_turns": 270,
+        "clear_wrong_mutations": 32,
+        "ambiguous_turns": 30,
+        "ambiguous_wrong_mutations": 9
+      },
+      "paired": {
+        "clear_turns": 270,
+        "clear_wrong_mutations": 61,
+        "ambiguous_turns": 30,
+        "ambiguous_wrong_mutations": 13
+      }
+    },
+    "fresh": {
+      "base": {
+        "ambiguous_turns": 15,
+        "ambiguous_wrong_mutations": 8,
+        "clear_turns": 105,
+        "clear_wrong_mutations": 33
+      },
+      "ordinary": {
+        "ambiguous_turns": 15,
+        "ambiguous_wrong_mutations": 3,
+        "clear_turns": 105,
+        "clear_wrong_mutations": 12
+      },
+      "paired": {
+        "ambiguous_turns": 15,
+        "ambiguous_wrong_mutations": 9,
+        "clear_turns": 105,
+        "clear_wrong_mutations": 11
+      }
+    }
+  }
+}

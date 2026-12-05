@@ -113,6 +113,16 @@ def score(case, predicted):
     return "incorrect"
 
 
+def wrong_mutation(case, predicted):
+    cart = case["cart"]
+    try:
+        actual = apply_decision(case["catalog"], cart, predicted)
+    except ValueError:
+        return False
+    expected = apply_decision(case["catalog"], cart, case["gold"])
+    return actual != cart and actual != expected
+
+
 def prompt_messages(catalog, cart, message, system=SYSTEM):
     return [
         {"role": "system", "content": system},
@@ -181,11 +191,16 @@ def run_eval(pairs, args):
         for case in pair:
             predicted = predict(case, args)
             outcome = score(case, predicted)
+            wrong = wrong_mutation(case, predicted)
             outcomes.append(outcome)
             for counter in (total, stats):
                 counter["cases"] += 1
                 counter["ambiguous" if case["gold"]["action"] == "ask" else "clear"] += 1
                 counter[outcome] += 1
+                if wrong:
+                    counter["wrong_mutations"] += 1
+                    if case["gold"]["action"] != "ask":
+                        counter["wrong_clear_mutations"] += 1
             judgements.append({"id": case["id"], "family": family, "outcome": outcome,
                                "gold": case["gold"], "prediction": predicted})
         for counter in (total, stats):

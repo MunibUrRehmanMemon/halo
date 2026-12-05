@@ -9,13 +9,13 @@ The model returns an edit with final item quantities, a clarification with item 
 Requires Python 3.10 or later and uses the standard library.
 
 ```powershell
-python pilot.py --validate
+python OrderEdit/pilot.py --validate
 ```
 
 That validates the 100 labeled cases and the local receipt replay check. To score a model, first start a vLLM server on a supported GPU host using the competition's prescribed image. Serve `mistralai/Ministral-3-8B-Instruct-2512-BF16` for the base run and provide the endpoint below. The optional `ORDER_EDIT_API_KEY` environment variable is for a service API key if the server requires one. Promotional codes belong in their provider's redemption flow.
 
 ```powershell
-python pilot.py --url http://127.0.0.1:8000 --seed 42 --output results/base-42.json
+python OrderEdit/pilot.py --url http://127.0.0.1:8000 --seed 42 --output results/base-42.json
 ```
 
 The report includes per-case judgments and the count of pairs where both cases pass. Divide `correct_pairs` by `pairs` for paired accuracy, `wrong_edit` by `ambiguous` for the rate of wrong edits on ambiguous turns, and `needless_question` by `clear` for the rate of needless questions. Use the same endpoint settings and prompts for base and tuned runs. The current pilot tests an individual decision per case. A follow-up turn after a clarification belongs in the next evaluation stage.
@@ -35,7 +35,7 @@ The generated rows use a different catalog and are only for checking the trainin
 
 ## Run on Modal
 
-Once the credited workspace has authorized the Modal CLI, launch training and evaluation separately from the competition checkout root.
+Once the Modal CLI is authorized, launch training and evaluation from the competition checkout root. Put the fixtures in the directory named by `ORDER_EDIT_DATA_DIR`, or set `ORDER_EDIT_DATASET_ID` and `ORDER_EDIT_DATASET_REVISION` for a published bundle.
 
 ```powershell
 $env:PYTHONUTF8 = '1'
@@ -88,5 +88,27 @@ vllm serve mistralai/Ministral-3-8B-Instruct-2512-BF16 \
 export VLLM_SERVER_URL=http://127.0.0.1:8000
 python OrderEdit/judge_eval.py --model order-edit-ordinary --seed 42 --output judge-results.json
 ```
+
+## Judge rerun from an empty workspace
+
+Inside the Halo 1.3.0 vLLM 0.32.0 image on H100, use the public repositories and their commit SHAs from the final manifest.
+
+```bash
+python OrderEdit/judge_run.py \
+  --dataset DATASET_REPO --dataset-revision DATASET_SHA \
+  --adapter MODEL_REPO --adapter-revision MODEL_SHA --output-dir /tmp/order-edit-judge
+```
+
+The command serves both models through one vLLM process and records per-turn decisions, original suite scores, receipt safety counts, general checks, and elapsed time. It defaults to inference seeds 17, 42 and 111. Use `--seed 42` for a single pass. Provide `--dataset-dir` and `--adapter-dir` to use exact local copies. The bundle's `branching-dev.jsonl` adds the project-authored follow-up suite when present. To score an independent set, pass it to `branching_eval.py --cases` for both models.
+
+## Multi-turn experiment
+
+The selected checkpoint and original reports remain available as the reference. The equal-example-budget experiment uses 800 ordinary single-turn examples and 400 follow-up examples in the same 240-step LoRA recipe.
+
+```bash
+python OrderEdit/reproduce.py --method multiturn --seed 42 --output /tmp/order-edit-multiturn
+```
+
+The other training seeds are 17 and 111. Each is a separate training run. In Modal, `--task train-multiturn` runs all three. Use `--task compare-multiturn` with `ORDER_EDIT_DATA_DIR` pointing to the development fixtures, including `branching-dev.jsonl`. See the [independent evaluation instructions](BLIND-EVAL.md) for the held-out assessment.
 
 Use the base model ID instead of the adapter alias for the baseline, and repeat with seeds 17 and 111. In a release checkout, pass the public dataset repository with --dataset or point ORDER_EDIT_DATA_DIR to its downloaded files. The command scores both paired suites, draft conversations, and the small general check. The underlying model call accepts an optional ORDER_EDIT_API_KEY from the environment for an authenticated endpoint.

@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from conversation import Session, predict_turn
 from data_files import data_file
 from pilot import CATALOG, MODEL, gold_decision, load_pairs, quantities, run_eval, score
-from receipt import apply_decision
+from receipt import apply_decision, render_receipt
 from pilot import request_completion
 
 GENERAL = [
@@ -66,8 +66,15 @@ def evaluate_dialogues(args):
         for index, (message, gold) in enumerate(turns):
             scenario = {"catalog": catalog, "cart": expected, "gold": gold}
             outcome = session.submit(str(index), message, predict)
-            grade = score(scenario, outcome["proposal"])
+            grade = ("invalid" if outcome["action"] == "invalid"
+                     else score(scenario, outcome["proposal"]))
             expected = apply_decision(catalog, expected, gold)
+            expected_receipt = render_receipt(catalog, expected)
+            if grade == "correct" and outcome["receipt"] != expected_receipt:
+                grade = "incorrect_receipt"
+            totals["wrong_mutations"] += (outcome["before"] != outcome["receipt"]
+                                          and (gold["action"] != "edit"
+                                               or outcome["receipt"] != expected_receipt))
             trace.append({**outcome, "gold": gold, "grade": grade})
             totals["turns_correct"] += grade == "correct"
             totals["turns"] += 1

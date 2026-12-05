@@ -20,8 +20,9 @@ FILES = (
     "judge_eval.py", "data_files.py",
     "training_data.py", "sft.yaml", "smoke.yaml", "smoke_data.py", "modal_run.py",
     "reproduce.py", "compare_reports.py", "demo_server.py", "build_demo.py", "prepare_release.py",
+    "multiturn_data.py", "branching_eval.py", "compare_multiturn.py", "judge_run.py", "test_conversation.py",
 )
-DATA = ("pilot.tsv", "fresh.tsv", "fresh_catalog.json", "dialogues.tsv")
+DATA = ("pilot.tsv", "fresh.tsv", "fresh_catalog.json", "dialogues.tsv", "branching-dev.jsonl")
 SECRET_FORMATS = re.compile(
     r"hf_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|"
     r"sk-(?:proj-|or-v1-)?[A-Za-z0-9_-]{35,}|-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----|"
@@ -33,7 +34,7 @@ def dump(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def additional_results():
+def additional_results(reports):
     output = {}
     traces = {}
     for model in ("base", "ordinary"):
@@ -41,7 +42,7 @@ def additional_results():
         general = {}
         traces[model] = {}
         for seed in SEEDS:
-            file = ROOT / "results" / f"{model}-additional-decision-{seed}.json"
+            file = reports / f"{model}-additional-decision-{seed}.json"
             report = json.loads(file.read_text(encoding="utf-8"))
             dialogue.update(report["dialogues"]["total"])
             traces[model][seed] = report["dialogues"]["examples"]
@@ -81,8 +82,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--adapter", type=Path, required=True)
+    parser.add_argument("--inputs", type=Path, required=True,
+                        help="Folder containing the evaluation fixtures, results, and demo/README.md")
     args = parser.parse_args()
     root = args.output.resolve()
+    inputs = args.inputs.resolve(strict=True)
+    tracked_docs = ROOT.parent / "competition" / "order-edit"
     if root == ROOT or ROOT in root.parents:
         parser.error("put staged artifacts outside the tracked OrderEdit source")
     targets = {name: root / name for name in ("github", "model", "dataset", "space")}
@@ -92,23 +97,21 @@ def main():
     project.mkdir(exist_ok=True)
     docs = targets["github"] / "competition" / "order-edit"
     docs.mkdir(parents=True, exist_ok=True)
-    build()
+    reports = inputs / "results"
+    build(reports)
     for name in FILES:
         shutil.copyfile(ROOT / name, project / name)
     shutil.copytree(ROOT / "demo", project / "demo", dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("README.md"))
-    for name in ("README.md", "EXPERIMENTS.md"):
-        shutil.copyfile(ROOT / name, docs / name)
-    shutil.copytree(ROOT / "release", docs / "release", dirs_exist_ok=True)
+    shutil.copytree(tracked_docs, docs, dirs_exist_ok=True)
     evidence = project / "evidence"
     evidence.mkdir(exist_ok=True)
-    reports = ROOT / "results"
     shutil.copyfile(reports / "three-seed-summary.json", evidence / "three-seed-summary.json")
     for seed in SEEDS:
         for suite in ("pilot", "fresh"):
             source = reports / f"compare-{suite}-{seed}.json"
             shutil.copyfile(source, evidence / source.name)
-    extra, trajectories = additional_results()
+    extra, trajectories = additional_results(reports)
     dump(evidence / "dialogue-and-general-summary.json", extra)
     dump(targets["dataset"] / "order-edit-traces.json", trajectories)
     reproduced = json.loads((reports / "reproduced-ordinary-all-decision-42.json")
@@ -122,14 +125,16 @@ def main():
     })
     for name in ("adapter_config.json", "adapter_model.safetensors"):
         shutil.copyfile(args.adapter / name, targets["model"] / name)
-    shutil.copyfile(ROOT / "release" / "MODEL.md", targets["model"] / "README.md")
-    shutil.copyfile(ROOT / "release" / "DATASET.md", targets["dataset"] / "README.md")
+    shutil.copytree(ROOT / "evidence", evidence, dirs_exist_ok=True)
+    shutil.copyfile(tracked_docs / "release" / "MODEL.md", targets["model"] / "README.md")
+    shutil.copyfile(tracked_docs / "release" / "DATASET.md", targets["dataset"] / "README.md")
     for name in DATA:
-        shutil.copyfile(ROOT / name, targets["dataset"] / name)
-    for method in ("ordinary", "paired"):
+        shutil.copyfile(inputs / name, targets["dataset"] / name)
+    for method in ("ordinary", "paired", "multiturn"):
         subprocess.run([sys.executable, str(ROOT / "training_data.py"), "--method", method,
                         "--output", str(targets["dataset"] / f"{method}.jsonl")], check=True)
     shutil.copytree(ROOT / "demo", targets["space"], dirs_exist_ok=True)
+    shutil.copyfile(inputs / "demo" / "README.md", targets["space"] / "README.md")
     for target in targets.values():
         verify_public_tree(target)
     verify_github_tree(targets["github"])

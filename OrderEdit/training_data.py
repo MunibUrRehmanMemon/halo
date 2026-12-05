@@ -124,14 +124,25 @@ def rows(method, pairs, seed):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--method", choices=("paired", "ordinary"), required=True)
+    parser.add_argument("--method", choices=("paired", "ordinary", "multiturn"), required=True)
     parser.add_argument("--pairs", type=int, default=600)
     parser.add_argument("--seed", type=int, default=20261204)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.pairs <= 0 or args.pairs % len(FAMILIES):
         parser.error("--pairs must be a positive multiple of five")
-    records = list(rows(args.method, args.pairs, args.seed))
+    if args.method == "multiturn":
+        from multiturn_data import followups
+
+        followup_count = (args.pairs // 3) * 2
+        records = list(rows("ordinary", args.pairs - followup_count // 2, args.seed))
+        for family, messages, decision in followups(followup_count, args.seed + 1):
+            messages.append({"role": "assistant", "content": json.dumps(decision)})
+            records.append({"messages": messages, "family": family, "group": None, "side": None,
+                            "source": "synthetic-followup-v1", "method": "multiturn"})
+        random.Random(args.seed + 2).shuffle(records)
+    else:
+        records = list(rows(args.method, args.pairs, args.seed))
     prompts = {record["messages"][1]["content"] for record in records}
     if len(prompts) != len(records):
         raise ValueError("Duplicate prompts in generated data")
