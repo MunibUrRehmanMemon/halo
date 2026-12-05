@@ -99,7 +99,7 @@ python OrderEdit/judge_run.py \
   --adapter MODEL_REPO --adapter-revision MODEL_SHA --output-dir /tmp/order-edit-judge
 ```
 
-The command serves both models through one vLLM process and records per-turn decisions, original suite scores, receipt safety counts, general checks, and elapsed time. It defaults to inference seeds 17, 42 and 111. Use `--seed 42` for a single pass. Provide `--dataset-dir` and `--adapter-dir` to use exact local copies. The bundle's `branching-dev.jsonl` adds the project-authored follow-up suite when present. To score an independent set, pass it to `branching_eval.py --cases` for both models.
+The command serves both models through one vLLM process and records per-turn decisions, original suite scores, receipt safety counts, general checks, and elapsed time. It defaults to inference seeds 17, 42 and 111. Use `--seed 42` for a single pass. Provide `--dataset-dir` and `--adapter-dir` to use exact local copies. It runs the challenge fixture when present and falls back to the development fixture in older bundles. Pass `--branching-cases bilingual-blind.jsonl` to score an independently written set on both models. Add `--branching-only` to score just the conversation set.
 
 ## Multi-turn experiment
 

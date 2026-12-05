@@ -32,12 +32,18 @@ def compare(reference, candidate):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report_dir", type=Path)
+    parser.add_argument("--fresh-report-dir", type=Path,
+                        help="Reuse the single-turn fresh reports when only the dialogue executor changed")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
     def read(tag, suite):
-        return json.loads((args.report_dir / f"{tag}-{suite}-decision-{args.seed}.json").read_text(encoding="utf-8"))
+        folder = args.fresh_report_dir if suite == "fresh" and args.fresh_report_dir else args.report_dir
+        report = json.loads((folder / f"{tag}-{suite}-decision-{args.seed}.json").read_text(encoding="utf-8"))
+        if report["seed"] != args.seed:
+            raise ValueError(f"Report has the wrong inference seed: {tag}, {suite}")
+        return report
 
     def metrics(tag, branching):
         additional = read(tag, "additional")

@@ -1,0 +1,112 @@
+{
+  "base_revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+  "adapter_revision": null,
+  "adapter_sha256": "39c177d9479c0663d1b34db819f9f713ebd5644b9af8c2d666567f5788654f28",
+  "dataset_revision": null,
+  "runs": [
+    {
+      "seed": 42,
+      "reports": {
+        "base_branching": "base-42-branching.json",
+        "adapter_branching": "adapter-42-branching.json"
+      },
+      "metrics": {
+        "base": {
+          "branching": {
+            "turns": 156,
+            "correct_turns": 74,
+            "invalid": 23,
+            "wrong_mutations": 36,
+            "clarification_turns": 72,
+            "premature_mutations": 20,
+            "clear_turns": 84,
+            "needless_questions": 10,
+            "conversations": 60,
+            "correct_final_receipts": 33,
+            "all_turns_correct": 19
+          },
+          "branching_dataset_sha256": "c427bfc2c1d3f337b39e3775112d330808faf9f9769321a43d5cb7a5f43b303b"
+        },
+        "adapter": {
+          "branching": {
+            "turns": 156,
+            "correct_turns": 142,
+            "invalid": 0,
+            "wrong_mutations": 11,
+            "clarification_turns": 72,
+            "premature_mutations": 4,
+            "clear_turns": 84,
+            "needless_questions": 0,
+            "conversations": 60,
+            "correct_final_receipts": 53,
+            "all_turns_correct": 53
+          },
+          "branching_dataset_sha256": "c427bfc2c1d3f337b39e3775112d330808faf9f9769321a43d5cb7a5f43b303b"
+        }
+      }
+    }
+  ],
+  "elapsed_seconds": 127.2,
+  "fixture_mode": "staged full bundle, empty model cache, no workspace volume",
+  "modal_run": "https://modal.com/apps/itsmunib2021/main/ap-7916wAjAV7bXWwuUyV1dRU",
+  "comparisons": {
+    "base": {
+      "same_aggregate_score": true,
+      "saved_inference_score": {
+        "turns": 156,
+        "correct_turns": 74,
+        "invalid": 23,
+        "wrong_mutations": 36,
+        "clarification_turns": 72,
+        "premature_mutations": 20,
+        "clear_turns": 84,
+        "needless_questions": 10,
+        "conversations": 60,
+        "correct_final_receipts": 33,
+        "all_turns_correct": 19
+      },
+      "clean_inference_score": {
+        "turns": 156,
+        "correct_turns": 74,
+        "invalid": 23,
+        "wrong_mutations": 36,
+        "clarification_turns": 72,
+        "premature_mutations": 20,
+        "clear_turns": 84,
+        "needless_questions": 10,
+        "conversations": 60,
+        "correct_final_receipts": 33,
+        "all_turns_correct": 19
+      }
+    },
+    "adapter": {
+      "same_aggregate_score": true,
+      "saved_inference_score": {
+        "turns": 156,
+        "correct_turns": 142,
+        "invalid": 0,
+        "wrong_mutations": 11,
+        "clarification_turns": 72,
+        "premature_mutations": 4,
+        "clear_turns": 84,
+        "needless_questions": 0,
+        "conversations": 60,
+        "correct_final_receipts": 53,
+        "all_turns_correct": 53
+      },
+      "clean_inference_score": {
+        "turns": 156,
+        "correct_turns": 142,
+        "invalid": 0,
+        "wrong_mutations": 11,
+        "clarification_turns": 72,
+        "premature_mutations": 4,
+        "clear_turns": 84,
+        "needless_questions": 0,
+        "conversations": 60,
+        "correct_final_receipts": 53,
+        "all_turns_correct": 53
+      }
+    }
+  }
+}

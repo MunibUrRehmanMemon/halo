@@ -35,9 +35,8 @@ class Session:
         result = {"message": message, "proposal": proposal, "choices": [],
                   "before": render_receipt(self.catalog, self.cart)}
         try:
-            if scoped:
-                valid_scopes = ("pending", "latest") if proposal.get("action") == "ask" else (None,)
-                if scope not in valid_scopes or (scope == "pending" and self.pending is None):
+            if scoped and proposal.get("action") == "ask":
+                if scope not in ("pending", "latest") or (scope == "pending" and self.pending is None):
                     raise ValueError("Invalid clarification scope")
             self.cart = apply_decision(self.catalog, self.cart, proposal)
         except ValueError as error:

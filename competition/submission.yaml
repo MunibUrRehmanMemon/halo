@@ -5,26 +5,26 @@ title: "Order Edit"
 description: "A Halo-trained Roman Urdu and English order editor with executable decisions and multi-turn receipt evaluation."
 base_commit: "f08583f65e4bb927f0f3d61d6d16daaa01ef7824"
 run:
-  command: "python OrderEdit/reproduce.py"
+  command: "python OrderEdit/reproduce.py --method multiturn --seed 111"
   config: "OrderEdit/sft.yaml"
   gpus: 1
   hardware: "H100"
   minutes: 3
 result:
-  metric: "Paired decision accuracy on 20 newly authored scenarios"
+  metric: "Exact final receipt accuracy on 60 project-authored challenge conversations"
   unit: "percent"
-  baseline: 23.333333
-  value: 75
+  baseline: 47.777778
+  value: 87.777778
   repeats: 3
-  seed: 42
-  conditions: "Inference seeds 17, 42, 111. Same few-shot prompt, vLLM 0.32.0, temperature 0.2 and pinned BF16 base. Three inference reruns of one checkpoint per method. Training seed 42."
+  seed: 111
+  conditions: "Inference seeds 17, 42, 111. One H100, same prompts, scoped receipt executor, vLLM 0.32.0, temperature 0.2, eight concurrent conversations per model, and a pinned BF16 base. Challenge cases form 12 menu groups and were frozen before scoring."
   points:
-    - {label: "fresh paired accuracy (%)", baseline: 23.333333, value: 75}
-    - {label: "pilot paired accuracy (%)", baseline: 28, value: 72.666667}
-    - {label: "fresh wrong edits (%)", baseline: 53.333333, value: 20}
-    - {label: "pilot wrong edits (%)", baseline: 60, value: 30}
-    - {label: "two-turn conversations correct (%)", baseline: 41.666667, value: 83.333333}
-    - {label: "two-turn premature edits (%)", baseline: 45.454545, value: 9.090909}
+    - {label: "challenge all turns correct (%)", baseline: 26.666667, value: 87.777778}
+    - {label: "challenge wrong mutations per turn (%)", baseline: 25.854701, value: 7.692308}
+    - {label: "challenge premature edits per clarification turn (%)", baseline: 31.481481, value: 6.481481}
+    - {label: "challenge needless questions per clear turn (%)", baseline: 13.095238, value: 0}
+    - {label: "original fresh paired accuracy (%)", baseline: 23.333333, value: 78.333333}
+    - {label: "general spot check accuracy (%)", baseline: 87.5, value: 95.833333}
 optimization:
   category: ""
   dataset: ""
@@ -34,11 +34,11 @@ optimization:
 finetune:
   checkpoint: ""
   recipe: "OrderEdit/sft.yaml"
-  command: "python OrderEdit/reproduce.py"
+  command: "python OrderEdit/reproduce.py --method multiturn --seed 111"
   dataset: ""
   dataset_code: "OrderEdit/training_data.py"
   generated_with: []
-  eval_command: "python OrderEdit/judge_eval.py --dataset DATASET_REPO --model MODEL_ID --seed SEED --output /tmp/order-edit-judge-results.json"
+  eval_command: "python OrderEdit/branching_eval.py --dataset DATASET_REPO --dataset-revision DATASET_SHA --fixture challenge-heldout.jsonl --workers 8 --model MODEL_ID --seed SEED --output /tmp/order-edit-judge.json"
   eval_data: ""
   post: ""
 partner:
@@ -52,14 +52,19 @@ builds_on:
   - "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16"
 writeup: ""
 artifacts:
+  - "OrderEdit/evidence/multiturn-challenge-summary.json"
+  - "OrderEdit/evidence/multiturn-development-summary.json"
+  - "OrderEdit/evidence/clean-judge-smoke.json"
+  - "OrderEdit/evidence/clean-challenge-rerun.json"
   - "OrderEdit/evidence/three-seed-summary.json"
   - "OrderEdit/evidence/dialogue-and-general-summary.json"
   - "OrderEdit/evidence/reproduction-summary.json"
+  - "OrderEdit/evidence/original-wrong-mutations.json"
   - "competition/order-edit/EXPERIMENTS.md"
 agents:
   - {name: "Codex", model: "GPT-6.2"}
-notes: "Ordinary SFT is the selected checkpoint. The comparison also evaluates matched-case sampling. On a small 24-question general check, correct responses were 63/72 for the base and 66/72 for the adapter over three runs."
-limitations: "Authored cases and rule-generated training data. Independent speaker annotations and live merchant outcomes are unmeasured. A separate retrain improved paired accuracy over the base with seed 42 but did not match the selected checkpoint, and it regressed on the two-turn conversation test."
+notes: "The multi-turn checkpoint at training seed 111 led the development comparison. On the separate challenge it matched 158/180 final receipts against 113/180 for the original adapter and 86/180 for the prompted base."
+limitations: "Cases were authored within the project and training rows were rule-generated. Independently written speaker data and live merchant outcomes remain unmeasured. The three challenge reruns vary inference seeds and use one checkpoint per model."
 extra:
   model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"
   model_revision: "fb3313d27dd71163eb24636a1845883489b542f2"

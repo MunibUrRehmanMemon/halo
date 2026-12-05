@@ -1,0 +1,164 @@
+{
+  "base_revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+  "adapter_revision": null,
+  "dataset_revision": null,
+  "runs": [
+    {
+      "seed": 42,
+      "reports": {
+        "base_main": "base-42-main.json",
+        "base_branching": "base-42-branching.json",
+        "adapter_main": "adapter-42-main.json",
+        "adapter_branching": "adapter-42-branching.json"
+      },
+      "metrics": {
+        "base": {
+          "pilot": {
+            "cases": 100,
+            "clear": 90,
+            "correct": 54,
+            "incorrect": 34,
+            "wrong_mutations": 40,
+            "wrong_clear_mutations": 33,
+            "pairs": 50,
+            "correct_pairs": 15,
+            "ambiguous": 10,
+            "needless_question": 4,
+            "wrong_edit": 7,
+            "invalid": 1
+          },
+          "fresh": {
+            "cases": 40,
+            "ambiguous": 5,
+            "correct": 23,
+            "clear": 35,
+            "needless_question": 2,
+            "pairs": 20,
+            "correct_pairs": 5,
+            "wrong_edit": 3,
+            "wrong_mutations": 13,
+            "incorrect": 11,
+            "wrong_clear_mutations": 10,
+            "invalid": 1
+          },
+          "dialogues": {
+            "wrong_mutations": 7,
+            "turns_correct": 9,
+            "turns": 24,
+            "ambiguous": 11,
+            "premature_edits": 4,
+            "final_receipts_correct": 3,
+            "all_turns_correct": 1,
+            "conversations": 12
+          },
+          "general": {
+            "math": {
+              "cases": 6,
+              "correct": 5
+            },
+            "knowledge": {
+              "cases": 6,
+              "correct": 6
+            },
+            "instruction": {
+              "cases": 6,
+              "correct": 4
+            },
+            "tools": {
+              "cases": 6,
+              "correct": 6
+            }
+          },
+          "branching": {
+            "turns": 96,
+            "correct_turns": 36,
+            "invalid": 31,
+            "wrong_mutations": 16,
+            "clarification_turns": 48,
+            "premature_mutations": 7,
+            "clear_turns": 48,
+            "needless_questions": 10,
+            "conversations": 48,
+            "correct_final_receipts": 16,
+            "all_turns_correct": 4
+          }
+        },
+        "adapter": {
+          "pilot": {
+            "cases": 100,
+            "clear": 90,
+            "correct": 84,
+            "incorrect": 12,
+            "wrong_mutations": 13,
+            "wrong_clear_mutations": 10,
+            "pairs": 50,
+            "correct_pairs": 37,
+            "invalid": 1,
+            "ambiguous": 10,
+            "wrong_edit": 3
+          },
+          "fresh": {
+            "cases": 40,
+            "ambiguous": 5,
+            "wrong_edit": 1,
+            "wrong_mutations": 5,
+            "clear": 35,
+            "correct": 34,
+            "pairs": 20,
+            "correct_pairs": 15,
+            "incorrect": 4,
+            "wrong_clear_mutations": 4,
+            "invalid": 1
+          },
+          "dialogues": {
+            "wrong_mutations": 2,
+            "turns_correct": 16,
+            "turns": 24,
+            "ambiguous": 11,
+            "premature_edits": 1,
+            "final_receipts_correct": 5,
+            "all_turns_correct": 5,
+            "conversations": 12
+          },
+          "general": {
+            "math": {
+              "cases": 6,
+              "correct": 6
+            },
+            "knowledge": {
+              "cases": 6,
+              "correct": 6
+            },
+            "instruction": {
+              "cases": 6,
+              "correct": 4
+            },
+            "tools": {
+              "cases": 6,
+              "correct": 6
+            }
+          },
+          "branching": {
+            "turns": 96,
+            "correct_turns": 55,
+            "invalid": 26,
+            "wrong_mutations": 14,
+            "clarification_turns": 48,
+            "premature_mutations": 7,
+            "clear_turns": 48,
+            "needless_questions": 1,
+            "conversations": 48,
+            "correct_final_receipts": 23,
+            "all_turns_correct": 19
+          }
+        }
+      }
+    }
+  ],
+  "elapsed_seconds": 561.4,
+  "protocol": "first scoped-clarification implementation; strict scope on edit/noop",
+  "artifact_source": "staged files and empty model cache on a fresh H100, no workspace volume",
+  "adapter_sha256": "896751da44ca8bfc72c154757838d2aea7169539d5259950d0635ceda6a9abbf",
+  "branching_sha256": "3ba45563a9afdda8e2f246c3817a2f3e075109e191021679cc18338176b2fc27",
+  "modal_run": "https://modal.com/apps/itsmunib2021/main/ap-P2B3OnaYQvtD3fuNJfV1BS"
+}

@@ -28,6 +28,7 @@ SECRET_FORMATS = re.compile(
     r"sk-(?:proj-|or-v1-)?[A-Za-z0-9_-]{35,}|-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----|"
     r"whitecircle\.com/halo/competition/credits\?[^\s]+"
 )
+FROZEN_SHA256 = "896751da44ca8bfc72c154757838d2aea7169539d5259950d0635ceda6a9abbf"
 
 
 def dump(path, data):
@@ -82,6 +83,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--adapter", type=Path, required=True)
+    parser.add_argument("--adapter-sha256", default=FROZEN_SHA256)
+    parser.add_argument("--model-card", type=Path)
+    parser.add_argument("--replay-reports", type=Path)
+    parser.add_argument("--candidate")
+    parser.add_argument("--replay-suite", choices=("branching", "challenge"), default="branching")
     parser.add_argument("--inputs", type=Path, required=True,
                         help="Folder containing the evaluation fixtures, results, and demo/README.md")
     args = parser.parse_args()
@@ -90,6 +96,12 @@ def main():
     tracked_docs = ROOT.parent / "competition" / "order-edit"
     if root == ROOT or ROOT in root.parents:
         parser.error("put staged artifacts outside the tracked OrderEdit source")
+    if root.exists() and any(root.iterdir()):
+        parser.error("stage into a new or empty folder")
+    if not re.fullmatch("[0-9a-f]{64}", args.adapter_sha256):
+        parser.error("expected a lowercase adapter SHA-256")
+    if args.adapter_sha256 != FROZEN_SHA256 and not args.model_card:
+        parser.error("provide a model card when staging a different checkpoint")
     targets = {name: root / name for name in ("github", "model", "dataset", "space")}
     for target in targets.values():
         target.mkdir(parents=True, exist_ok=True)
@@ -98,12 +110,14 @@ def main():
     docs = targets["github"] / "competition" / "order-edit"
     docs.mkdir(parents=True, exist_ok=True)
     reports = inputs / "results"
-    build(reports)
+    build(reports, args.replay_reports, args.candidate, suite=args.replay_suite)
     for name in FILES:
         shutil.copyfile(ROOT / name, project / name)
     shutil.copytree(ROOT / "demo", project / "demo", dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("README.md"))
     shutil.copytree(tracked_docs, docs, dirs_exist_ok=True)
+    for name in ("submission.yaml", "SUBMISSION.md"):
+        shutil.copyfile(tracked_docs.parent / name, docs.parent / name)
     evidence = project / "evidence"
     evidence.mkdir(exist_ok=True)
     shutil.copyfile(reports / "three-seed-summary.json", evidence / "three-seed-summary.json")
@@ -126,10 +140,13 @@ def main():
     for name in ("adapter_config.json", "adapter_model.safetensors"):
         shutil.copyfile(args.adapter / name, targets["model"] / name)
     shutil.copytree(ROOT / "evidence", evidence, dirs_exist_ok=True)
-    shutil.copyfile(tracked_docs / "release" / "MODEL.md", targets["model"] / "README.md")
+    shutil.copyfile(args.model_card or tracked_docs / "release" / "MODEL.md", targets["model"] / "README.md")
     shutil.copyfile(tracked_docs / "release" / "DATASET.md", targets["dataset"] / "README.md")
     for name in DATA:
         shutil.copyfile(inputs / name, targets["dataset"] / name)
+    challenge = inputs / "challenge-heldout.jsonl"
+    if challenge.is_file():
+        shutil.copyfile(challenge, targets["dataset"] / challenge.name)
     for method in ("ordinary", "paired", "multiturn"):
         subprocess.run([sys.executable, str(ROOT / "training_data.py"), "--method", method,
                         "--output", str(targets["dataset"] / f"{method}.jsonl")], check=True)
@@ -141,7 +158,7 @@ def main():
     config_root = targets["model"] / "adapter_model.safetensors"
     with config_root.open("rb") as file:
         weights_hash = hashlib.file_digest(file, "sha256").hexdigest()
-    if weights_hash != "896751da44ca8bfc72c154757838d2aea7169539d5259950d0635ceda6a9abbf":
+    if weights_hash != args.adapter_sha256:
         raise ValueError("Adapter checksum differs from the measured checkpoint")
     print(json.dumps({"staged": str(root), "dialogues": extra, "weights_sha256": weights_hash},
                      indent=2))

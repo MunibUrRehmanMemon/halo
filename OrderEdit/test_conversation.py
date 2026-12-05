@@ -40,10 +40,16 @@ class ClarificationTests(unittest.TestCase):
         self.assertIsNone(self.session.pending)
 
     def test_invalid_scope_leaves_receipt_and_pending_intact(self):
-        result = self.submit("invalid", "Remove pink", "pink=0", question_scope="pending")
+        result = self.submit("invalid", "Show the choices", "?masala,butter", question_scope=None)
         self.assertEqual(result["action"], "invalid")
         self.assertEqual(result["before"], result["receipt"])
         self.assertEqual(self.session.pending["request"], self.original)
+
+    def test_scope_does_not_block_a_valid_edit(self):
+        result = self.submit("answer", "Masala", "masala=1", question_scope="pending")
+        self.assertEqual(result["action"], "edit")
+        self.assertEqual(self.session.cart["masala"], 1)
+        self.assertIsNone(self.session.pending)
 
     def test_wrong_mutation_counts_clear_requests(self):
         case = {"catalog": self.session.catalog, "cart": self.session.cart, "gold": gold_decision("pink=2")}

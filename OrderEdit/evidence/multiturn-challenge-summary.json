@@ -1,0 +1,1091 @@
+{
+  "provenance": "project-authored and frozen before scoring",
+  "dataset_sha256": "c427bfc2c1d3f337b39e3775112d330808faf9f9769321a43d5cb7a5f43b303b",
+  "model_sha256": "39c177d9479c0663d1b34db819f9f713ebd5644b9af8c2d666567f5788654f28",
+  "model_training_seed": 111,
+  "inference_seeds": [
+    17,
+    42,
+    111
+  ],
+  "workers": 8,
+  "modal_runs": {
+    "17": "https://modal.com/apps/itsmunib2021/main/ap-Q20ha1MmHaGq6azce6HmTd",
+    "42": "https://modal.com/apps/itsmunib2021/main/ap-pTGcSAOt4CxcrZNU96fkoE",
+    "111": "https://modal.com/apps/itsmunib2021/main/ap-KujTp9zSFf08KfHGiXtyfZ"
+  },
+  "models": {
+    "base": {
+      "total": {
+        "turns": 468,
+        "correct_turns": 193,
+        "invalid": 73,
+        "wrong_mutations": 121,
+        "clarification_turns": 216,
+        "premature_mutations": 68,
+        "clear_turns": 252,
+        "needless_questions": 33,
+        "conversations": 180,
+        "correct_final_receipts": 86,
+        "all_turns_correct": 48
+      },
+      "branches": {
+        "resolve": {
+          "turns": 72,
+          "correct_turns": 48,
+          "invalid": 11,
+          "wrong_mutations": 13,
+          "clarification_turns": 36,
+          "premature_mutations": 9,
+          "clear_turns": 36,
+          "needless_questions": 0,
+          "conversations": 36,
+          "correct_final_receipts": 25,
+          "all_turns_correct": 24
+        },
+        "cancel_then_edit": {
+          "turns": 108,
+          "correct_turns": 69,
+          "invalid": 13,
+          "wrong_mutations": 15,
+          "clarification_turns": 36,
+          "premature_mutations": 9,
+          "clear_turns": 72,
+          "needless_questions": 4,
+          "conversations": 36,
+          "correct_final_receipts": 20,
+          "all_turns_correct": 17
+        },
+        "replace": {
+          "turns": 108,
+          "correct_turns": 23,
+          "invalid": 3,
+          "wrong_mutations": 66,
+          "clarification_turns": 72,
+          "premature_mutations": 37,
+          "clear_turns": 36,
+          "needless_questions": 0,
+          "conversations": 36,
+          "correct_final_receipts": 0,
+          "all_turns_correct": 0
+        },
+        "repeat_question": {
+          "turns": 108,
+          "correct_turns": 35,
+          "invalid": 21,
+          "wrong_mutations": 27,
+          "clarification_turns": 72,
+          "premature_mutations": 13,
+          "clear_turns": 36,
+          "needless_questions": 0,
+          "conversations": 36,
+          "correct_final_receipts": 11,
+          "all_turns_correct": 1
+        },
+        "clear": {
+          "turns": 72,
+          "correct_turns": 18,
+          "invalid": 25,
+          "wrong_mutations": 0,
+          "clarification_turns": 0,
+          "premature_mutations": 0,
+          "clear_turns": 72,
+          "needless_questions": 29,
+          "conversations": 36,
+          "correct_final_receipts": 30,
+          "all_turns_correct": 6
+        }
+      },
+      "per_seed": {
+        "17": {
+          "turns": 156,
+          "correct_turns": 64,
+          "invalid": 24,
+          "wrong_mutations": 40,
+          "clarification_turns": 72,
+          "premature_mutations": 22,
+          "clear_turns": 84,
+          "needless_questions": 12,
+          "conversations": 60,
+          "correct_final_receipts": 28,
+          "all_turns_correct": 16
+        },
+        "42": {
+          "turns": 156,
+          "correct_turns": 74,
+          "invalid": 23,
+          "wrong_mutations": 36,
+          "clarification_turns": 72,
+          "premature_mutations": 20,
+          "clear_turns": 84,
+          "needless_questions": 10,
+          "conversations": 60,
+          "correct_final_receipts": 33,
+          "all_turns_correct": 19
+        },
+        "111": {
+          "turns": 156,
+          "correct_turns": 55,
+          "invalid": 26,
+          "wrong_mutations": 45,
+          "clarification_turns": 72,
+          "premature_mutations": 26,
+          "clear_turns": 84,
+          "needless_questions": 11,
+          "conversations": 60,
+          "correct_final_receipts": 25,
+          "all_turns_correct": 13
+        }
+      }
+    },
+    "ordinary": {
+      "total": {
+        "turns": 468,
+        "correct_turns": 293,
+        "invalid": 0,
+        "wrong_mutations": 112,
+        "clarification_turns": 216,
+        "premature_mutations": 74,
+        "clear_turns": 252,
+        "needless_questions": 0,
+        "conversations": 180,
+        "correct_final_receipts": 113,
+        "all_turns_correct": 100
+      },
+      "branches": {
+        "resolve": {
+          "turns": 72,
+          "correct_turns": 57,
+          "invalid": 0,
+          "wrong_mutations": 15,
+          "clarification_turns": 36,
+          "premature_mutations": 9,
+          "clear_turns": 36,
+          "needless_questions": 0,
+          "conversations": 36,
+          "correct_final_receipts": 30,
+          "all_turns_correct": 27
+        },
+        "cancel_then_edit": {
+          "turns": 108,
+          "correct_turns": 81,
+          "invalid": 0,
+          "wrong_mutations": 21,
+          "clarification_turns": 36,
+          "premature_mutations": 9,
+          "clear_turns": 72,
+          "needless_questions": 0,
+          "conversations": 36,
+          "correct_final_receipts": 27,
+          "all_turns_correct": 27
+        },
+        "replace": {
+          "turns": 108,
+          "correct_turns": 27,
+          "invalid": 0,
+          "wrong_mutations": 42,
+          "clarification_turns": 72,
+          "premature_mutations": 39,
+          "clear_turns": 36,
+          "needless_questions": 0,
+          "conversations": 36,
+          "correct_final_receipts": 1,
+          "all_turns_correct": 0
+        },
+        "repeat_question": {
+          "turns": 108,
+          "correct_turns": 56,
+          "invalid": 0,
+          "wrong_mutations": 34,
+          "clarification_turns": 72,
+          "premature_mutations": 17,
+          "clear_turns": 36,
+          "needless_questions": 0,
+          "conversations": 36,
+          "correct_final_receipts": 19,
+          "all_turns_correct": 10
+        },
+        "clear": {
+          "turns": 72,
+          "correct_turns": 72,
+          "invalid": 0,
+          "wrong_mutations": 0,
+          "clarification_turns": 0,
+          "premature_mutations": 0,
+          "clear_turns": 72,
+          "needless_questions": 0,
+          "conversations": 36,
+          "correct_final_receipts": 36,
+          "all_turns_correct": 36
+        }
+      },
+      "per_seed": {
+        "17": {
+          "turns": 156,
+          "correct_turns": 98,
+          "invalid": 0,
+          "wrong_mutations": 38,
+          "clarification_turns": 72,
+          "premature_mutations": 25,
+          "clear_turns": 84,
+          "needless_questions": 0,
+          "conversations": 60,
+          "correct_final_receipts": 37,
+          "all_turns_correct": 34
+        },
+        "42": {
+          "turns": 156,
+          "correct_turns": 97,
+          "invalid": 0,
+          "wrong_mutations": 38,
+          "clarification_turns": 72,
+          "premature_mutations": 25,
+          "clear_turns": 84,
+          "needless_questions": 0,
+          "conversations": 60,
+          "correct_final_receipts": 38,
+          "all_turns_correct": 33
+        },
+        "111": {
+          "turns": 156,
+          "correct_turns": 98,
+          "invalid": 0,
+          "wrong_mutations": 36,
+          "clarification_turns": 72,
+          "premature_mutations": 24,
+          "clear_turns": 84,
+          "needless_questions": 0,
+          "conversations": 60,
+          "correct_final_receipts": 38,
+          "all_turns_correct": 33
+        }
+      }
+    },
+    "multiturn-111": {
+      "total": {
+        "turns": 468,
+        "correct_turns": 424,
+        "invalid": 0,
+        "wrong_mutations": 36,
+        "clarification_turns": 216,
+        "premature_mutations": 14,
+        "clear_turns": 252,
+        "needless_questions": 0,
+        "conversations": 180,
+        "correct_final_receipts": 158,
+        "all_turns_correct": 158
+      },
+      "branches": {
+        "resolve": {
+          "turns": 72,
+          "correct_turns": 66,
+          "invalid": 0,
+          "wrong_mutations": 6,
+          "clarification_turns": 36,
+          "premature_mutations": 3,
+          "clear_turns": 36,
+          "needless_questions": 0,
+          "conversations": 36,
+          "correct_final_receipts": 33,
+          "all_turns_correct": 33
+        },
+        "cancel_then_edit": {
+          "turns": 108,
+          "correct_turns": 99,
+          "invalid": 0,
+          "wrong_mutations": 6,
+          "clarification_turns": 36,
+          "premature_mutations": 3,
+          "clear_turns": 72,
+          "needless_questions": 0,
+          "conversations": 36,
+          "correct_final_receipts": 33,
+          "all_turns_correct": 33
+        },
+        "replace": {
+          "turns": 108,
+          "correct_turns": 90,
+          "invalid": 0,
+          "wrong_mutations": 15,
+          "clarification_turns": 72,
+          "premature_mutations": 3,
+          "clear_turns": 36,
+          "needless_questions": 0,
+          "conversations": 36,
+          "correct_final_receipts": 24,
+          "all_turns_correct": 24
+        },
+        "repeat_question": {
+          "turns": 108,
+          "correct_turns": 97,
+          "invalid": 0,
+          "wrong_mutations": 9,
+          "clarification_turns": 72,
+          "premature_mutations": 5,
+          "clear_turns": 36,
+          "needless_questions": 0,
+          "conversations": 36,
+          "correct_final_receipts": 32,
+          "all_turns_correct": 32
+        },
+        "clear": {
+          "turns": 72,
+          "correct_turns": 72,
+          "invalid": 0,
+          "wrong_mutations": 0,
+          "clarification_turns": 0,
+          "premature_mutations": 0,
+          "clear_turns": 72,
+          "needless_questions": 0,
+          "conversations": 36,
+          "correct_final_receipts": 36,
+          "all_turns_correct": 36
+        }
+      },
+      "per_seed": {
+        "17": {
+          "turns": 156,
+          "correct_turns": 142,
+          "invalid": 0,
+          "wrong_mutations": 12,
+          "clarification_turns": 72,
+          "premature_mutations": 5,
+          "clear_turns": 84,
+          "needless_questions": 0,
+          "conversations": 60,
+          "correct_final_receipts": 53,
+          "all_turns_correct": 53
+        },
+        "42": {
+          "turns": 156,
+          "correct_turns": 142,
+          "invalid": 0,
+          "wrong_mutations": 11,
+          "clarification_turns": 72,
+          "premature_mutations": 4,
+          "clear_turns": 84,
+          "needless_questions": 0,
+          "conversations": 60,
+          "correct_final_receipts": 53,
+          "all_turns_correct": 53
+        },
+        "111": {
+          "turns": 156,
+          "correct_turns": 140,
+          "invalid": 0,
+          "wrong_mutations": 13,
+          "clarification_turns": 72,
+          "premature_mutations": 5,
+          "clear_turns": 84,
+          "needless_questions": 0,
+          "conversations": 60,
+          "correct_final_receipts": 52,
+          "all_turns_correct": 52
+        }
+      }
+    }
+  },
+  "trained_against_base": {
+    "groups": 12,
+    "delta_points": 40.0,
+    "ci95_points": [
+      23.89,
+      56.11
+    ]
+  },
+  "trained_against_frozen_adapter": {
+    "groups": 12,
+    "delta_points": 25.0,
+    "ci95_points": [
+      14.44,
+      37.78
+    ]
+  },
+  "development_first_scope_protocol": {
+    "base": [
+      {
+        "turns": 96,
+        "correct_turns": 31,
+        "invalid": 36,
+        "wrong_mutations": 15,
+        "clarification_turns": 48,
+        "premature_mutations": 8,
+        "clear_turns": 48,
+        "needless_questions": 10,
+        "conversations": 48,
+        "correct_final_receipts": 12,
+        "all_turns_correct": 2
+      },
+      {
+        "turns": 96,
+        "correct_turns": 36,
+        "invalid": 31,
+        "wrong_mutations": 16,
+        "clarification_turns": 48,
+        "premature_mutations": 7,
+        "clear_turns": 48,
+        "needless_questions": 10,
+        "conversations": 48,
+        "correct_final_receipts": 16,
+        "all_turns_correct": 4
+      },
+      {
+        "turns": 96,
+        "correct_turns": 37,
+        "invalid": 37,
+        "wrong_mutations": 9,
+        "clarification_turns": 48,
+        "premature_mutations": 6,
+        "clear_turns": 48,
+        "needless_questions": 9,
+        "conversations": 48,
+        "correct_final_receipts": 17,
+        "all_turns_correct": 7
+      }
+    ],
+    "ordinary": [
+      {
+        "turns": 96,
+        "correct_turns": 51,
+        "invalid": 29,
+        "wrong_mutations": 14,
+        "clarification_turns": 48,
+        "premature_mutations": 8,
+        "clear_turns": 48,
+        "needless_questions": 1,
+        "conversations": 48,
+        "correct_final_receipts": 23,
+        "all_turns_correct": 18
+      },
+      {
+        "turns": 96,
+        "correct_turns": 56,
+        "invalid": 25,
+        "wrong_mutations": 14,
+        "clarification_turns": 48,
+        "premature_mutations": 7,
+        "clear_turns": 48,
+        "needless_questions": 1,
+        "conversations": 48,
+        "correct_final_receipts": 23,
+        "all_turns_correct": 20
+      },
+      {
+        "turns": 96,
+        "correct_turns": 41,
+        "invalid": 29,
+        "wrong_mutations": 22,
+        "clarification_turns": 48,
+        "premature_mutations": 14,
+        "clear_turns": 48,
+        "needless_questions": 1,
+        "conversations": 48,
+        "correct_final_receipts": 20,
+        "all_turns_correct": 14
+      }
+    ],
+    "multiturn-17": [
+      {
+        "turns": 96,
+        "correct_turns": 78,
+        "invalid": 0,
+        "wrong_mutations": 15,
+        "clarification_turns": 48,
+        "premature_mutations": 9,
+        "clear_turns": 48,
+        "needless_questions": 0,
+        "conversations": 48,
+        "correct_final_receipts": 39,
+        "all_turns_correct": 39
+      },
+      {
+        "turns": 96,
+        "correct_turns": 78,
+        "invalid": 0,
+        "wrong_mutations": 14,
+        "clarification_turns": 48,
+        "premature_mutations": 9,
+        "clear_turns": 48,
+        "needless_questions": 0,
+        "conversations": 48,
+        "correct_final_receipts": 39,
+        "all_turns_correct": 39
+      },
+      {
+        "turns": 96,
+        "correct_turns": 71,
+        "invalid": 0,
+        "wrong_mutations": 21,
+        "clarification_turns": 48,
+        "premature_mutations": 13,
+        "clear_turns": 48,
+        "needless_questions": 0,
+        "conversations": 48,
+        "correct_final_receipts": 36,
+        "all_turns_correct": 36
+      }
+    ],
+    "multiturn-42": [
+      {
+        "turns": 96,
+        "correct_turns": 87,
+        "invalid": 0,
+        "wrong_mutations": 7,
+        "clarification_turns": 48,
+        "premature_mutations": 2,
+        "clear_turns": 48,
+        "needless_questions": 1,
+        "conversations": 48,
+        "correct_final_receipts": 42,
+        "all_turns_correct": 42
+      },
+      {
+        "turns": 96,
+        "correct_turns": 85,
+        "invalid": 1,
+        "wrong_mutations": 7,
+        "clarification_turns": 48,
+        "premature_mutations": 2,
+        "clear_turns": 48,
+        "needless_questions": 2,
+        "conversations": 48,
+        "correct_final_receipts": 40,
+        "all_turns_correct": 40
+      },
+      {
+        "turns": 96,
+        "correct_turns": 78,
+        "invalid": 1,
+        "wrong_mutations": 13,
+        "clarification_turns": 48,
+        "premature_mutations": 6,
+        "clear_turns": 48,
+        "needless_questions": 2,
+        "conversations": 48,
+        "correct_final_receipts": 37,
+        "all_turns_correct": 37
+      }
+    ],
+    "multiturn-111": [
+      {
+        "turns": 96,
+        "correct_turns": 90,
+        "invalid": 0,
+        "wrong_mutations": 6,
+        "clarification_turns": 48,
+        "premature_mutations": 1,
+        "clear_turns": 48,
+        "needless_questions": 0,
+        "conversations": 48,
+        "correct_final_receipts": 43,
+        "all_turns_correct": 43
+      },
+      {
+        "turns": 96,
+        "correct_turns": 91,
+        "invalid": 0,
+        "wrong_mutations": 5,
+        "clarification_turns": 48,
+        "premature_mutations": 1,
+        "clear_turns": 48,
+        "needless_questions": 0,
+        "conversations": 48,
+        "correct_final_receipts": 44,
+        "all_turns_correct": 44
+      },
+      {
+        "turns": 96,
+        "correct_turns": 93,
+        "invalid": 0,
+        "wrong_mutations": 3,
+        "clarification_turns": 48,
+        "premature_mutations": 0,
+        "clear_turns": 48,
+        "needless_questions": 0,
+        "conversations": 48,
+        "correct_final_receipts": 45,
+        "all_turns_correct": 45
+      }
+    ]
+  },
+  "unchanged_single_turn_fresh": {
+    "base": [
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "correct": 22,
+        "clear": 35,
+        "needless_question": 3,
+        "pairs": 20,
+        "correct_pairs": 5,
+        "wrong_edit": 2,
+        "wrong_mutations": 14,
+        "incorrect": 13,
+        "wrong_clear_mutations": 12
+      },
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "correct": 23,
+        "clear": 35,
+        "needless_question": 2,
+        "pairs": 20,
+        "correct_pairs": 5,
+        "wrong_edit": 3,
+        "wrong_mutations": 13,
+        "incorrect": 11,
+        "wrong_clear_mutations": 10,
+        "invalid": 1
+      },
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "correct": 22,
+        "clear": 35,
+        "needless_question": 1,
+        "pairs": 20,
+        "correct_pairs": 4,
+        "wrong_edit": 3,
+        "wrong_mutations": 15,
+        "incorrect": 13,
+        "wrong_clear_mutations": 12,
+        "invalid": 1
+      }
+    ],
+    "ordinary": [
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "wrong_edit": 1,
+        "wrong_mutations": 5,
+        "clear": 35,
+        "correct": 34,
+        "pairs": 20,
+        "correct_pairs": 15,
+        "incorrect": 4,
+        "wrong_clear_mutations": 4,
+        "invalid": 1
+      },
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "wrong_edit": 1,
+        "wrong_mutations": 5,
+        "clear": 35,
+        "correct": 34,
+        "pairs": 20,
+        "correct_pairs": 15,
+        "incorrect": 4,
+        "wrong_clear_mutations": 4,
+        "invalid": 1
+      },
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "wrong_edit": 1,
+        "wrong_mutations": 5,
+        "clear": 35,
+        "correct": 34,
+        "pairs": 20,
+        "correct_pairs": 15,
+        "incorrect": 4,
+        "wrong_clear_mutations": 4,
+        "invalid": 1
+      }
+    ],
+    "multiturn-17": [
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "wrong_edit": 1,
+        "wrong_mutations": 5,
+        "clear": 35,
+        "correct": 34,
+        "pairs": 20,
+        "correct_pairs": 15,
+        "incorrect": 5,
+        "wrong_clear_mutations": 4
+      },
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "wrong_edit": 1,
+        "wrong_mutations": 5,
+        "clear": 35,
+        "correct": 34,
+        "pairs": 20,
+        "correct_pairs": 15,
+        "incorrect": 5,
+        "wrong_clear_mutations": 4
+      },
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "wrong_edit": 1,
+        "wrong_mutations": 5,
+        "clear": 35,
+        "correct": 34,
+        "pairs": 20,
+        "correct_pairs": 15,
+        "incorrect": 5,
+        "wrong_clear_mutations": 4
+      }
+    ],
+    "multiturn-42": [
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "correct": 36,
+        "clear": 35,
+        "pairs": 20,
+        "correct_pairs": 16,
+        "incorrect": 4,
+        "wrong_mutations": 3,
+        "wrong_clear_mutations": 3
+      },
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "correct": 36,
+        "clear": 35,
+        "pairs": 20,
+        "correct_pairs": 16,
+        "incorrect": 4,
+        "wrong_mutations": 3,
+        "wrong_clear_mutations": 3
+      },
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "correct": 36,
+        "clear": 35,
+        "pairs": 20,
+        "correct_pairs": 16,
+        "incorrect": 4,
+        "wrong_mutations": 3,
+        "wrong_clear_mutations": 3
+      }
+    ],
+    "multiturn-111": [
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "wrong_edit": 1,
+        "wrong_mutations": 4,
+        "clear": 35,
+        "correct": 35,
+        "pairs": 20,
+        "correct_pairs": 16,
+        "incorrect": 3,
+        "wrong_clear_mutations": 3,
+        "invalid": 1
+      },
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "wrong_edit": 1,
+        "wrong_mutations": 6,
+        "clear": 35,
+        "correct": 34,
+        "pairs": 20,
+        "correct_pairs": 15,
+        "incorrect": 5,
+        "wrong_clear_mutations": 5
+      },
+      {
+        "cases": 40,
+        "ambiguous": 5,
+        "wrong_edit": 1,
+        "wrong_mutations": 5,
+        "clear": 35,
+        "correct": 35,
+        "pairs": 20,
+        "correct_pairs": 16,
+        "incorrect": 4,
+        "wrong_clear_mutations": 4
+      }
+    ]
+  },
+  "general_spot_check": {
+    "base": [
+      {
+        "math": {
+          "cases": 6,
+          "correct": 5
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 4
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      },
+      {
+        "math": {
+          "cases": 6,
+          "correct": 5
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 4
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      },
+      {
+        "math": {
+          "cases": 6,
+          "correct": 5
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 4
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      }
+    ],
+    "ordinary": [
+      {
+        "math": {
+          "cases": 6,
+          "correct": 6
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 4
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      },
+      {
+        "math": {
+          "cases": 6,
+          "correct": 6
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 4
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      },
+      {
+        "math": {
+          "cases": 6,
+          "correct": 6
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 4
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      }
+    ],
+    "multiturn-17": [
+      {
+        "math": {
+          "cases": 6,
+          "correct": 6
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 4
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      },
+      {
+        "math": {
+          "cases": 6,
+          "correct": 6
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 5
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      },
+      {
+        "math": {
+          "cases": 6,
+          "correct": 6
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 5
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      }
+    ],
+    "multiturn-42": [
+      {
+        "math": {
+          "cases": 6,
+          "correct": 6
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 5
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      },
+      {
+        "math": {
+          "cases": 6,
+          "correct": 6
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 5
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      },
+      {
+        "math": {
+          "cases": 6,
+          "correct": 6
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 5
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      }
+    ],
+    "multiturn-111": [
+      {
+        "math": {
+          "cases": 6,
+          "correct": 6
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 5
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      },
+      {
+        "math": {
+          "cases": 6,
+          "correct": 6
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 5
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      },
+      {
+        "math": {
+          "cases": 6,
+          "correct": 6
+        },
+        "knowledge": {
+          "cases": 6,
+          "correct": 6
+        },
+        "instruction": {
+          "cases": 6,
+          "correct": 5
+        },
+        "tools": {
+          "cases": 6,
+          "correct": 6
+        }
+      }
+    ]
+  }
+}

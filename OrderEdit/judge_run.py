@@ -1,6 +1,7 @@
 """Serve a pinned base and adapter, then score both from the same checkout."""
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -70,9 +71,14 @@ def main():
         source.add_argument(f"--{option}-dir", type=Path, help="Local copy of the artifact")
         parser.add_argument(f"--{option}-revision", help="Hugging Face commit SHA")
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--branching-cases", type=Path, help="Evaluate an explicit held-out file instead of the bundle's development fixture")
+    parser.add_argument("--branching-workers", type=int, default=8)
+    parser.add_argument("--branching-only", action="store_true")
     parser.add_argument("--seed", type=int, action="append")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
+    if args.branching_workers < 1:
+        parser.error("--branching-workers must be positive")
     for repo, revision in ((args.dataset, args.dataset_revision), (args.adapter, args.adapter_revision)):
         if repo and not re.fullmatch("[0-9a-f]{40}", revision or ""):
             parser.error(f"Supply a 40-character Hugging Face revision for {repo}")
@@ -82,6 +88,16 @@ def main():
     for name in ("adapter_config.json", "adapter_model.safetensors"):
         if not (adapter / name).is_file():
             raise FileNotFoundError(adapter / name)
+    with (adapter / "adapter_model.safetensors").open("rb") as weights:
+        adapter_hash = hashlib.file_digest(weights, "sha256").hexdigest()
+    branching = args.branching_cases.resolve(strict=True) if args.branching_cases else dataset / "challenge-heldout.jsonl"
+    if args.branching_cases is None and not branching.is_file():
+        branching = dataset / "branching-dev.jsonl"
+    if args.branching_only and not branching.is_file():
+        parser.error("the branching fixture is missing")
+    suites = [("branching", "branching_eval.py")]
+    if not args.branching_only:
+        suites.insert(0, ("main", "judge_eval.py"))
     args.output_dir.mkdir(parents=True, exist_ok=True)
     url = f"http://127.0.0.1:{args.port}"
     env = {**os.environ, "ORDER_EDIT_DATA_DIR": str(dataset)}
@@ -93,12 +109,15 @@ def main():
                 reports = {}
                 metrics = {}
                 for tag, model in (("base", MODEL), ("adapter", ADAPTER_NAME)):
-                    for name, script in (("main", "judge_eval.py"), ("branching", "branching_eval.py")):
-                        if name == "branching" and not (dataset / "branching-dev.jsonl").is_file():
+                    metrics[tag] = {}
+                    for name, script in suites:
+                        if name == "branching" and not branching.is_file():
                             continue
                         output = args.output_dir / f"{tag}-{seed}-{name}.json"
+                        extra_args = (["--cases", str(branching), "--workers", str(args.branching_workers)]
+                                      if name == "branching" else [])
                         subprocess.run([sys.executable, str(PROJECT / script), "--url", url,
-                                        "--model", model, "--seed", str(seed), "--output", str(output)],
+                                        "--model", model, "--seed", str(seed), "--output", str(output), *extra_args],
                                        env=env, check=True)
                         reports[f"{tag}_{name}"] = output.name
                         report = json.loads(output.read_text(encoding="utf-8"))
@@ -108,10 +127,11 @@ def main():
                             metrics[tag]["general"] = report["general"]
                         else:
                             metrics[tag]["branching"] = report["total"]
+                            metrics[tag]["branching_dataset_sha256"] = report["dataset_sha256"]
                 runs.append({"seed": seed, "reports": reports, "metrics": metrics})
         finally:
             stop_server(server)
-    summary = {"base_revision": MODEL_REVISION, "adapter_revision": args.adapter_revision,
+    summary = {"base_revision": MODEL_REVISION, "adapter_revision": args.adapter_revision, "adapter_sha256": adapter_hash,
                "dataset_revision": args.dataset_revision, "runs": runs,
                "elapsed_seconds": round(time.monotonic() - start, 1)}
     (args.output_dir / "run.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

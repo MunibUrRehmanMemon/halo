@@ -19,7 +19,7 @@
   </header>
   <main class="shell">
     <section id="demo" aria-labelledby="heading">
-      <h1 id="heading">One message. Two receipts.</h1>
+      <h1 id="heading">One order. Two receipts.</h1>
       <p class="intro">Compare how two models handle customer order changes in Roman Urdu and English.</p>
       <div class="scenario-buttons" id="scenarios" role="group" aria-label="Choose a scenario"></div>
       <div class="workflow">
@@ -37,7 +37,7 @@
           <div class="panel-body" id="base-result" aria-live="polite"></div>
         </article>
         <article class="panel">
-          <h2>Order Edit</h2>
+          <h2 id="tuned-heading">Order Edit</h2>
           <div class="panel-body">
             <div id="tuned-result" aria-live="polite"></div>
             <button type="button" class="secondary" id="follow-up" hidden></button>
@@ -62,11 +62,12 @@
             <caption>Paired accuracy across three inference seeds.</caption>
             <thead><tr><th scope="col">Method</th><th scope="col">Pilot · 50 pairs</th><th scope="col">Fresh · 20 pairs</th></tr></thead>
             <tbody><tr><th scope="row">Prompted base</th><td>28.0%</td><td>23.3%</td></tr>
-            <tr><th scope="row">Order Edit</th><td><strong>72.7%</strong></td><td><strong>75.0%</strong></td></tr></tbody>
+            <tr><th scope="row">Order Edit original adapter</th><td><strong>72.7%</strong></td><td><strong>75.0%</strong></td></tr></tbody>
           </table>
         </div>
         <p>A pair passes when both decisions are correct. The fresh cases use a different catalog and wording. Both sets contain authored examples.</p>
         <div id="dialogue-results"></div>
+        <p id="challenge-results"></p>
       </div>
     </section>
   </main>

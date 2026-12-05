@@ -11,6 +11,7 @@ let selected = 0;
 let turn = 0;
 let liveMessages = [];
 let viewVersion = 0;
+let liveAvailable = false;
 
 function receipt(order, after = order, header = true) {
   const block = document.createElement("div");
@@ -74,12 +75,14 @@ function show() {
   viewVersion += 1;
   const scenario = data.scenarios[selected];
   const next = turn - 1;
+  const nextMessage = scenario.base[turn]?.message;
   for (const [index, button] of [...scenarios.children].entries()) {
     button.setAttribute("aria-pressed", String(index === selected));
   }
   byId("message").textContent = scenario.message;
   byId("reply").hidden = turn < 2;
-  byId("reply").textContent = scenario.reply || "";
+  byId("reply").textContent = scenario.base.slice(1, turn).map((record) => record.message).join(" · ");
+  byId("tuned-heading").textContent = scenario.modelLabel || "Order Edit";
   byId("starting-order").replaceChildren(receipt(scenario.start, scenario.start, false));
   const base = byId("base-result");
   const tuned = byId("tuned-result");
@@ -90,11 +93,12 @@ function show() {
     renderOutcome(base, scenario.base[next]);
     renderOutcome(tuned, scenario.tuned[next]);
   }
-  comparison.textContent = turn === 1 ? "Reset comparison" : "Run comparison";
-  followUp.hidden = turn !== 1 || !scenario.reply;
-  followUp.textContent = scenario.reply ? "Answer: " + scenario.reply : "";
+  comparison.textContent = turn > 0 ? "Reset comparison" : "Run comparison";
+  followUp.hidden = turn === 0 || !nextMessage;
+  followUp.textContent = nextMessage ? "Next: " + nextMessage : "";
+  byId("live").hidden = !liveAvailable || !!scenario.modelLabel;
   liveMessages = [];
-  byId("status").textContent = replayNote;
+  byId("status").textContent = scenario.note || replayNote;
 }
 
 if (data?.scenarios?.length) {
@@ -105,9 +109,10 @@ if (data?.scenarios?.length) {
     button.addEventListener("click", () => { selected = index; turn = 1; show(); });
     scenarios.append(button);
   });
-  comparison.addEventListener("click", () => { turn = turn === 1 ? 0 : 1; show(); });
-  followUp.addEventListener("click", () => { turn = 2; show(); });
+  comparison.addEventListener("click", () => { turn = turn > 0 ? 0 : 1; show(); });
+  followUp.addEventListener("click", () => { turn += 1; show(); });
   if (data.dialogueSummary) byId("dialogue-results").textContent = data.dialogueSummary;
+  if (data.challengeSummary) byId("challenge-results").textContent = data.challengeSummary;
   turn = 1;
   show();
 } else {
@@ -124,7 +129,8 @@ updateNavigation();
 
 if (location.protocol !== "file:") {
   fetch("/api/config").then((result) => result.ok ? result.json() : null).then((settings) => {
-    byId("live").hidden = !settings?.live;
+    liveAvailable = !!settings?.live;
+    byId("live").hidden = !liveAvailable || !!data?.scenarios[selected]?.modelLabel;
   }).catch(() => {});
 }
 

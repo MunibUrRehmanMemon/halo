@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 import hashlib
 import json
@@ -66,16 +67,41 @@ def read_cases(path):
     return cases, hashlib.sha256(content).hexdigest()
 
 
+def evaluate_parallel(cases, predict, workers):
+    if workers == 1:
+        return evaluate(cases, predict)
+    total, branches, traces = Counter(), {}, []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        reports = pool.map(partial(evaluate, predict=predict), ([case] for case in cases))
+        for report in reports:
+            total.update(report["total"])
+            for branch, stats in report["branches"].items():
+                branches.setdefault(branch, Counter()).update(stats)
+            traces.extend(report["cases"])
+    return {"total": total, "branches": branches, "cases": traces}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", type=Path)
+    parser.add_argument("--fixture", choices=("branching-dev.jsonl", "challenge-heldout.jsonl"),
+                        default="branching-dev.jsonl")
+    parser.add_argument("--dataset")
+    parser.add_argument("--dataset-revision")
     parser.add_argument("--model", default=MODEL)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--url", default=os.environ.get("VLLM_SERVER_URL"))
     parser.add_argument("--output", type=Path, default=Path("branching-results.json"))
     parser.add_argument("--validate", action="store_true")
+    parser.add_argument("--workers", type=int, default=1, help="Number of concurrent conversations")
     args = parser.parse_args()
-    cases, digest = read_cases(args.cases or data_file("branching-dev.jsonl"))
+    if args.workers < 1:
+        parser.error("--workers must be positive")
+    if args.dataset:
+        os.environ["ORDER_EDIT_DATASET_ID"] = args.dataset
+    if args.dataset_revision:
+        os.environ["ORDER_EDIT_DATASET_REVISION"] = args.dataset_revision
+    cases, digest = read_cases(args.cases or data_file(args.fixture))
     if args.validate:
         for case in cases:
             gold = iter(turn["gold"] for turn in case["turns"])
@@ -85,8 +111,8 @@ def main():
         return
     if not args.url:
         parser.error("set VLLM_SERVER_URL or supply --url")
-    report = evaluate(cases, partial(predict_turn, args.url, args.model, args.seed))
-    report.update(dataset_sha256=digest, model=args.model, seed=args.seed)
+    report = evaluate_parallel(cases, partial(predict_turn, args.url, args.model, args.seed), args.workers)
+    report.update(dataset_sha256=digest, model=args.model, seed=args.seed, workers=args.workers)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report["total"]))

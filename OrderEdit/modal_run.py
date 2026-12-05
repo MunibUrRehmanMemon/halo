@@ -37,7 +37,8 @@ for name in ("pilot.py", "receipt.py", "data_files.py", "conversation.py", "judg
              "reproduce.py", "branching_eval.py", "judge_run.py"):
     base_image = base_image.add_local_file(PROJECT / name, f"{REMOTE}/{name}")
 fixture_dir = Path(os.environ.get("ORDER_EDIT_DATA_DIR", PROJECT))
-for name in ("pilot.tsv", "fresh.tsv", "fresh_catalog.json", "dialogues.tsv", "branching-dev.jsonl"):
+for name in ("pilot.tsv", "fresh.tsv", "fresh_catalog.json", "dialogues.tsv", "branching-dev.jsonl",
+             "challenge-heldout.jsonl"):
     fixture = fixture_dir / name
     if fixture.is_file():
         base_image = base_image.add_local_file(fixture, f"{REMOTE}/{name}")
@@ -92,6 +93,9 @@ def evaluate(seed: int, variants: tuple[str, ...], suites: tuple[str, ...] = ("p
                         script, task_args = "judge_eval.py", ["--mode", suite]
                     elif suite == "branching":
                         script, task_args = "branching_eval.py", []
+                    elif suite == "challenge":
+                        script, task_args = "branching_eval.py", [
+                            "--cases", f"{REMOTE}/challenge-heldout.jsonl", "--workers", "8"]
                     else:
                         script, task_args = "pilot.py", ["--prompt", "decision", "--suite", suite]
                     arguments = [sys.executable, f"{REMOTE}/{script}", "--url", url,
@@ -165,22 +169,23 @@ def train_multiturn(seed: int):
 
 
 @app.function(image=judge_image, gpu="H100", timeout=45 * 60, retries=0)
-def clean_judge(seed: int):
+def clean_judge(seed: int, branching_only: bool = False):
     with tempfile.TemporaryDirectory() as cache, tempfile.TemporaryDirectory() as output:
         subprocess.run([sys.executable, f"{REMOTE}/judge_run.py", "--dataset-dir", "/judge/dataset",
-                        "--adapter-dir", "/judge/adapter", "--output-dir", output, "--seed", str(seed)],
+                        "--adapter-dir", "/judge/adapter", "--output-dir", output, "--seed", str(seed),
+                        *(["--branching-only"] if branching_only else [])],
                        env={**os.environ, "HF_HOME": cache}, check=True)
         return {file.name: json.loads(file.read_text(encoding="utf-8")) for file in Path(output).glob("*.json")}
 
 
 @app.local_entrypoint()
-def main(task: str = "baseline", seed: int = 42):
-    if task == "clean-judge":
+def main(task: str = "baseline", seed: int = 42, candidate: int = 111):
+    if task in ("clean-judge", "clean-challenge"):
         if not os.environ.get("ORDER_EDIT_JUDGE_BUNDLE"):
             raise ValueError("Set ORDER_EDIT_JUDGE_BUNDLE to the staged dataset and model folders")
-        output = PROJECT / "results" / f"clean-judge-{seed}"
+        output = PROJECT / "results" / f"{task}-{seed}"
         output.mkdir(parents=True, exist_ok=True)
-        for name, report in clean_judge.remote(seed).items():
+        for name, report in clean_judge.remote(seed, task == "clean-challenge").items():
             (output / name).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(f"Saved {output}")
         return
@@ -203,14 +208,22 @@ def main(task: str = "baseline", seed: int = 42):
         reports = evaluate.remote(seed, ("base", "ordinary"), ("additional",))
     elif task == "verify-score":
         reports = evaluate.remote(seed, ("reproduced-ordinary",), ("all",))
-    elif task == "compare-multiturn":
+    elif task in ("compare-multiturn", "compare-receipts"):
+        suites = ("branching", "additional", "fresh") if task == "compare-multiturn" else ("branching", "additional")
         reports = evaluate.remote(seed, ("base", "ordinary", "multiturn-17", "multiturn-42",
-                                         "multiturn-111"), ("branching", "additional", "fresh"))
+                                         "multiturn-111"), suites)
+    elif task == "challenge":
+        if candidate not in (17, 42, 111):
+            raise ValueError("Choose a multi-turn training seed: 17, 42 or 111")
+        reports = evaluate.remote(seed, ("base", "ordinary", f"multiturn-{candidate}"), ("challenge",))
     else:
         raise ValueError("Choose baseline, smoke, reload, ordinary, paired, compare, final, verify-recipe or verify-score")
     for suite, variants in reports.items():
         for tag, report in variants.items():
-            output = PROJECT / "results" / f"{tag}-{suite}-decision-{seed}.json"
-            output.parent.mkdir(exist_ok=True)
+            report_dir = PROJECT / "results"
+            if task == "compare-receipts":
+                report_dir /= "receipt-scope"
+            output = report_dir / f"{tag}-{suite}-decision-{seed}.json"
+            output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
             print(f"Saved {output}")
