@@ -5,7 +5,8 @@ title: "Order Edit"
 description: "A Halo-trained Roman Urdu and English order editor with executable decisions and multi-turn receipt evaluation."
 base_commit: "f08583f65e4bb927f0f3d61d6d16daaa01ef7824"
 run:
-  command: "python OrderEdit/reproduce.py --method multiturn --seed 111"
+  command: >-
+    python -c "import os,tempfile,urllib.request,zipfile; u='https://huggingface.co/datasets/MunibUrRehman/order-edit-data/resolve/4c4cf8e4c99f0932dbaaf9f9e4fb9596c0b4acd0/order-edit-repro-kit.zip?download=true'; d=tempfile.mkdtemp(prefix='order-edit-run-'); z=os.path.join(d,'kit.zip'); urllib.request.urlretrieve(u,z); zipfile.ZipFile(z).extractall(d); os.chdir(d); os.execvp('python',['python',d+'/OrderEdit/reproduce.py','--method','multiturn','--seed','111'])"
   config: "OrderEdit/sft.yaml"
   gpus: 1
   hardware: "H100"
@@ -32,25 +33,25 @@ optimization:
   dataset_reason: ""
   post: ""
 finetune:
-  checkpoint: ""
+  checkpoint: "MunibUrRehman/order-edit-ministral3-8b"
   recipe: "OrderEdit/sft.yaml"
   command: "python OrderEdit/reproduce.py --method multiturn --seed 111"
-  dataset: ""
+  dataset: "MunibUrRehman/order-edit-data"
   dataset_code: "OrderEdit/training_data.py"
   generated_with: []
-  eval_command: "python OrderEdit/branching_eval.py --dataset DATASET_REPO --dataset-revision DATASET_SHA --fixture challenge-heldout.jsonl --workers 8 --model MODEL_ID --seed SEED --output /tmp/order-edit-judge.json"
-  eval_data: ""
+  eval_command: "python OrderEdit/judge_run.py --dataset MunibUrRehman/order-edit-data --dataset-revision 4c4cf8e4c99f0932dbaaf9f9e4fb9596c0b4acd0 --adapter MunibUrRehman/order-edit-ministral3-8b --adapter-revision f39590d70337fa21cec7e419bf31eab1e3962ba0 --output-dir /tmp/order-edit-judge"
+  eval_data: "https://huggingface.co/datasets/MunibUrRehman/order-edit-data/resolve/4c4cf8e4c99f0932dbaaf9f9e4fb9596c0b4acd0/challenge-heldout.jsonl"
   post: ""
 partner:
   used: "Modal H100 runs for training, comparison serving, and adapter persistence in a private Modal Volume."
-  url: ""
+  url: "https://huggingface.co/spaces/MunibUrRehman/order-edit"
   video: ""
 final_review: false
 trajectories: []
 builds_on:
   - "https://github.com/whitecircle/halo"
   - "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16"
-writeup: ""
+writeup: "https://huggingface.co/spaces/MunibUrRehman/order-edit"
 artifacts:
   - "OrderEdit/evidence/multiturn-challenge-summary.json"
   - "OrderEdit/evidence/multiturn-development-summary.json"
@@ -68,3 +69,7 @@ limitations: "Cases were authored within the project and training rows were rule
 extra:
   model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"
   model_revision: "fb3313d27dd71163eb24636a1845883489b542f2"
+  adapter_revision: "f39590d70337fa21cec7e419bf31eab1e3962ba0"
+  dataset_revision: "4c4cf8e4c99f0932dbaaf9f9e4fb9596c0b4acd0"
+  adapter_sha256: "39c177d9479c0663d1b34db819f9f713ebd5644b9af8c2d666567f5788654f28"
+  challenge_sha256: "c427bfc2c1d3f337b39e3775112d330808faf9f9769321a43d5cb7a5f43b303b"

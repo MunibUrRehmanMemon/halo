@@ -16,13 +16,15 @@ from build_demo import build
 ROOT = Path(__file__).resolve().parent
 SEEDS = (17, 42, 111)
 FILES = (
-    ".gitignore", "LICENSE", "pilot.py", "receipt.py", "conversation.py",
+    ".gitignore", "LICENSE", "README.md", "create_share_card.ps1", "build_repro_bundle.py",
+    "pilot.py", "receipt.py", "conversation.py",
     "judge_eval.py", "data_files.py",
     "training_data.py", "sft.yaml", "smoke.yaml", "smoke_data.py", "modal_run.py",
     "reproduce.py", "compare_reports.py", "demo_server.py", "build_demo.py", "prepare_release.py",
     "multiturn_data.py", "branching_eval.py", "compare_multiturn.py", "judge_run.py", "test_conversation.py",
 )
-DATA = ("pilot.tsv", "fresh.tsv", "fresh_catalog.json", "dialogues.tsv", "branching-dev.jsonl")
+DATA = ("pilot.tsv", "fresh.tsv", "fresh_catalog.json", "dialogues.tsv", "branching-dev.jsonl",
+        "supplemental-eval.jsonl")
 SECRET_FORMATS = re.compile(
     r"hf_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|"
     r"sk-(?:proj-|or-v1-)?[A-Za-z0-9_-]{35,}|-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----|"
@@ -128,6 +130,9 @@ def main():
     extra, trajectories = additional_results(reports)
     dump(evidence / "dialogue-and-general-summary.json", extra)
     dump(targets["dataset"] / "order-edit-traces.json", trajectories)
+    supplemental = inputs / "supplemental-eval-results.json"
+    if supplemental.is_file():
+        shutil.copyfile(supplemental, targets["dataset"] / supplemental.name)
     reproduced = json.loads((reports / "reproduced-ordinary-all-decision-42.json")
                             .read_text(encoding="utf-8"))
     dump(evidence / "reproduction-summary.json", {
