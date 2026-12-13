@@ -2,11 +2,9 @@
 
 ## Main post
 
-Order Edit is a Halo-trained Ministral 3 adapter for Roman Urdu and English order changes. On 60 project-authored conversations across 3 inference seeds, exact final receipts rose from 47.8% to 87.8%; premature edits on clarification turns fell from 68 to 14 of 216.
+Order Edit: Halo-trained Ministral 3 adapter for Roman Urdu/English edits. 60 project-authored chats (3 inference seeds): exact receipts 47.8% -> 87.8%; premature edits 68 -> 14/216. Independent-speaker validation pending. Write-up + demo: https://huggingface.co/spaces/MunibUrRehman/order-edit
 
-The evaluation is project-authored; independent-speaker validation remains to be done. Demo, method, and results: https://huggingface.co/spaces/MunibUrRehman/order-edit
-
-## Optional reply with artifacts
+## Optional reply with the remaining artifacts
 
 Adapter: https://huggingface.co/MunibUrRehman/order-edit-ministral3-8b
 Training and evaluation data: https://huggingface.co/datasets/MunibUrRehman/order-edit-data
