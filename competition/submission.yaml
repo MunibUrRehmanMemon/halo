@@ -41,12 +41,12 @@ finetune:
   generated_with: []
   eval_command: "python OrderEdit/judge_run.py --dataset MunibUrRehman/order-edit-data --dataset-revision 4c4cf8e4c99f0932dbaaf9f9e4fb9596c0b4acd0 --adapter MunibUrRehman/order-edit-ministral3-8b --adapter-revision f39590d70337fa21cec7e419bf31eab1e3962ba0 --output-dir /tmp/order-edit-judge"
   eval_data: "https://huggingface.co/datasets/MunibUrRehman/order-edit-data/resolve/4c4cf8e4c99f0932dbaaf9f9e4fb9596c0b4acd0/challenge-heldout.jsonl"
-  post: ""
+  post: "https://x.com/munib_cooks/status/2132035093736636798"
 partner:
   used: "Modal H100 runs for training, comparison serving, and adapter persistence in a private Modal Volume."
   url: "https://huggingface.co/spaces/MunibUrRehman/order-edit"
   video: ""
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
   - "https://github.com/whitecircle/halo"
